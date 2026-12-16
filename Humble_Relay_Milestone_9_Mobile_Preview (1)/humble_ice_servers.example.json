@@ -1,0 +1,4 @@
+[
+  {"urls": ["stun:stun.l.google.com:19302"]},
+  {"urls": ["turn:turn.example.com:3478"], "username": "YOUR_TURN_USER", "credential": "YOUR_TURN_PASSWORD"}
+]

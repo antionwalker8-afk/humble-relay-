@@ -1,0 +1,3 @@
+# Optional Windows virtual Xbox controller support for mobile touch controls.
+# Also install the ViGEmBus driver on the Windows host before enabling controller access.
+vgamepad>=0.1.0

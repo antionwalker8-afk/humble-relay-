@@ -1,0 +1,5 @@
+PyQt6>=6.6
+websocket-client>=1.8
+aiortc>=1.9,<2
+mss>=9
+numpy>=1.26
