@@ -7,8 +7,7 @@ WHAT'S NEW IN MILESTONE 9 (MOBILE PREVIEW)
 * iPhone and Android browsers can enter the existing six-character room code and request
   to join. The host still has to approve each guest before WebRTC negotiation begins.
 * The phone receives the host's live screen through WebRTC and shows touchscreen controls.
-* Controller access is OFF by default. The host selects an approved guest in the Companion
-  and presses "Enable controller for selected friend". Permission can be disabled again.
+* Controller and keyboard access are OFF by default. The host selects an approved guest in the Companion and explicitly enables each permission. Keyboard access is Windows-host-only. The host can revoke either permission at any time and use STOP ALL REMOTE INPUT as an emergency stop.
 * Phone controls travel over the existing WebRTC data channel, not through the relay server.
 * Windows virtual Xbox controller support is optional and requires vgamepad plus the
   ViGEmBus driver. Install requirements_humble_controller.txt on the host PC.
@@ -37,7 +36,7 @@ WHAT'S NEW IN MILESTONE 8
 WHAT STILL DOES NOT EXIST
 -------------------------
 * No game audio.
-* No keyboard or mouse input. The Milestone 9 mobile preview sends gamepad input only.
+* Remote keyboard input is now available when the Windows host explicitly enables it for an approved guest. The mobile client can use a physical keyboard or on-screen keys. The host can revoke permission or use the emergency stop. Mouse input is not implemented.
 * No TURN server is provided. Many home networks connect with STUN alone, but some
   (strict NAT, some mobile/corporate networks) need TURN. Without it, those friends
   will see "Video connection failed". See "STUN / TURN" below.
@@ -54,7 +53,8 @@ MILESTONE 9 PHONE SETUP
 5. To enable phone controls, install the optional controller requirements and ViGEmBus
    driver on the Windows host. Select the phone in Room participants and enable access.
    Controller access is per guest and OFF until the host explicitly enables it.
-6. Use a TURN server when direct WebRTC connections fail. Configure matching ICE servers
+6. For keyboard input, the host selects the approved guest and enables keyboard permission. The guest can then tap the keyboard panel or use a connected physical keyboard. The host can disable permission at any time; leaving the room or stopping sharing releases held keys.
+7. Use a TURN server when direct WebRTC connections fail. Configure matching ICE servers
    in humble_ice_servers.json on the host and HUMBLE_ICE_SERVERS_JSON on the relay.
    The /ice endpoint is public so use short-lived TURN credentials, not permanent secrets.
 
