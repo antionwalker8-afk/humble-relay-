@@ -150,6 +150,7 @@ class MainWindow(QMainWindow):
         self.pending = {}
         self.participants = {}
         self.controller_allowed = set()
+        self.keyboard_allowed = set()
         self.connected_ok = False
         self._sharing = False
         self._frame_lock = threading.Lock()
@@ -226,6 +227,15 @@ class MainWindow(QMainWindow):
         self.controller_btn.clicked.connect(self.toggle_controller_permission)
         self.controller_btn.setEnabled(False)
         layout.addWidget(self.controller_btn)
+        self.keyboard_btn = QPushButton("Enable keyboard for selected friend")
+        self.keyboard_btn.clicked.connect(self.toggle_keyboard_permission)
+        self.keyboard_btn.setEnabled(False)
+        layout.addWidget(self.keyboard_btn)
+        self.emergency_stop_btn = QPushButton("STOP ALL REMOTE INPUT")
+        self.emergency_stop_btn.setObjectName("danger")
+        self.emergency_stop_btn.clicked.connect(self.stop_all_remote_input)
+        self.emergency_stop_btn.setEnabled(False)
+        layout.addWidget(self.emergency_stop_btn)
         layout.addWidget(QLabel("Friend requests (host only)"))
         self.requests = QListWidget()
         layout.addWidget(self.requests, 1)
@@ -440,6 +450,7 @@ class MainWindow(QMainWindow):
             peer = str(msg.get("peer", ""))
             name = self._name_of(peer)
             self.controller_allowed.discard(peer)
+            self.keyboard_allowed.discard(peer)
             self.participants.pop(peer, None)
             self._refresh_participants()
             if self.rtc:
@@ -470,8 +481,11 @@ class MainWindow(QMainWindow):
         self.participant_list.clear()
         for peer_id, (name, role) in self.participants.items():
             role_label = "Host" if role == "host" else "Guest"
-            permission = " · Controller ON" if peer_id in self.controller_allowed else ""
-            item = QListWidgetItem(f"{name}  ·  {role_label}{permission}")
+            permissions = []
+            if peer_id in self.controller_allowed: permissions.append("Gamepad ON")
+            if peer_id in self.keyboard_allowed: permissions.append("Keyboard ON")
+            suffix = " · " + " · ".join(permissions) if permissions else ""
+            item = QListWidgetItem(f"{name}  ·  {role_label}{suffix}")
             item.setData(Qt.ItemDataRole.UserRole, peer_id)
             self.participant_list.addItem(item)
         self._update_controller_button()
@@ -483,6 +497,10 @@ class MainWindow(QMainWindow):
         self.controller_btn.setEnabled(bool(self.role == "host" and self.rtc and is_guest))
         self.controller_btn.setText("Disable controller for selected friend" if peer in self.controller_allowed
                                     else "Enable controller for selected friend")
+        self.keyboard_btn.setEnabled(bool(self.role == "host" and self.rtc and is_guest))
+        self.keyboard_btn.setText("Disable keyboard for selected friend" if peer in self.keyboard_allowed
+                                  else "Enable keyboard for selected friend")
+        self.emergency_stop_btn.setEnabled(bool(self.role == "host" and (self.controller_allowed or self.keyboard_allowed)))
 
     def toggle_controller_permission(self):
         item = self.participant_list.currentItem()
@@ -498,6 +516,43 @@ class MainWindow(QMainWindow):
         else:
             self.controller_allowed.discard(peer)
         self._refresh_participants()
+
+    def toggle_keyboard_permission(self):
+        item = self.participant_list.currentItem()
+        if not item or self.role != "host" or not self.rtc:
+            return
+        peer = item.data(Qt.ItemDataRole.UserRole)
+        if self.participants.get(peer, ("", ""))[1] != "guest":
+            return
+        allowed = peer not in self.keyboard_allowed
+        if allowed:
+            answer = QMessageBox.question(
+                self, "Allow remote keyboard?",
+                f"Allow {self._name_of(peer)} to send keyboard input to this PC? "
+                "They will only be able to do this while the permission is enabled. "
+                "Use the emergency stop button to revoke all remote input.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No)
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        self.rtc.set_keyboard_allowed(peer, allowed)
+        if allowed:
+            self.keyboard_allowed.add(peer)
+        else:
+            self.keyboard_allowed.discard(peer)
+        self._refresh_participants()
+
+    def stop_all_remote_input(self):
+        if self.role != "host" or not self.rtc:
+            return
+        for peer in list(self.controller_allowed):
+            self.rtc.set_controller_allowed(peer, False)
+        for peer in list(self.keyboard_allowed):
+            self.rtc.set_keyboard_allowed(peer, False)
+        self.controller_allowed.clear()
+        self.keyboard_allowed.clear()
+        self._refresh_participants()
+        self.status.setText("Emergency stop: all remote input permissions revoked.")
 
     def decide_request(self, approve):
         item = self.requests.currentItem()
@@ -579,6 +634,7 @@ class MainWindow(QMainWindow):
             was_sharing = self._sharing
             self._sharing = False
             self.controller_allowed.clear()
+            self.keyboard_allowed.clear()
             self._refresh_participants()
             self.share_note.setText("")
             if was_sharing:            # not when we are leaving the room anyway
@@ -605,6 +661,18 @@ class MainWindow(QMainWindow):
             self._refresh_participants()
         elif kind == "controller_error":
             self.status.setText("Controller input: " + str(ev.get("message", "error")))
+        elif kind == "keyboard_enabled":
+            self.status.setText(f"Keyboard access enabled for {self._name_of(ev.get('peer'))}.")
+            self._refresh_participants()
+        elif kind == "keyboard_disabled":
+            self.status.setText(f"Keyboard access disabled for {self._name_of(ev.get('peer'))}.")
+            self._refresh_participants()
+        elif kind == "keyboard_unavailable":
+            QMessageBox.warning(self, "Keyboard input unavailable", str(ev.get("message", "Keyboard input is unavailable.")))
+            self.keyboard_allowed.discard(str(ev.get("peer", "")))
+            self._refresh_participants()
+        elif kind == "keyboard_error":
+            self.status.setText("Keyboard input: " + str(ev.get("message", "error")))
         elif kind == "connection_state":
             state, peer = ev.get("state"), ev.get("peer")
             if state == "failed":
@@ -628,6 +696,7 @@ class MainWindow(QMainWindow):
         self.pending.clear()
         self.participants.clear()
         self.controller_allowed.clear()
+        self.keyboard_allowed.clear()
         self.requests.clear()
         self._refresh_participants()
         self.room_label.setText("No room")
