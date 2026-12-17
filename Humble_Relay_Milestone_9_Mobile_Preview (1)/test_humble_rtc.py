@@ -44,7 +44,7 @@ class RemoteKeyboardSafetyTests(unittest.TestCase):
             self.assertEqual(events[-1]["event"], "keyboard_error")
             engine._guests.add("approved")
             original = engine._keyboard_api
-            engine._keyboard_api = staticmethod(lambda: None)
+            engine._keyboard_api = lambda: None
             try:
                 await engine.set_keyboard_allowed("approved", True)
                 self.assertEqual(events[-1]["event"], "keyboard_unavailable")
