@@ -18,12 +18,40 @@ import urllib.request
 import numpy as np
 import websockets
 
-from humble_rtc import (RtcEngine, ScreenTrack, TestPatternGrabber, fit_size,
+from humble_rtc import (KEYBOARD_VK, RtcEngine, ScreenTrack, TestPatternGrabber, fit_size,
                         load_ice_servers)
 
 HOST = "127.0.0.1"
 PORT = 18766
 WS_URL = f"ws://{HOST}:{PORT}/ws"
+
+
+class RemoteKeyboardSafetyTests(unittest.TestCase):
+    def test_keyboard_allowlist_contains_expected_keys_but_not_os_meta(self):
+        self.assertIn("KeyW", KEYBOARD_VK)
+        self.assertIn("ArrowLeft", KEYBOARD_VK)
+        self.assertIn("ShiftLeft", KEYBOARD_VK)
+        self.assertIn("F12", KEYBOARD_VK)
+        self.assertNotIn("MetaLeft", KEYBOARD_VK)
+        self.assertNotIn("PrintScreen", KEYBOARD_VK)
+
+    def test_keyboard_permission_requires_approved_guest_and_windows_support(self):
+        async def go():
+            engine = RtcEngine(lambda p, d: None, ice_servers=[])
+            events = []
+            engine.on_event = events.append
+            await engine.set_keyboard_allowed("not-approved", True)
+            self.assertEqual(events[-1]["event"], "keyboard_error")
+            engine._guests.add("approved")
+            original = engine._keyboard_api
+            engine._keyboard_api = lambda: None
+            try:
+                await engine.set_keyboard_allowed("approved", True)
+                self.assertEqual(events[-1]["event"], "keyboard_unavailable")
+                self.assertNotIn("approved", engine._keyboard_allowed)
+            finally:
+                engine._keyboard_api = original
+        asyncio.run(go())
 
 
 class Client:

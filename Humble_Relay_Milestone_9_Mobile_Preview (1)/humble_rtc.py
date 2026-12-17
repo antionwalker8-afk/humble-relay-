@@ -38,6 +38,21 @@ DEFAULT_STUN = "stun:stun.l.google.com:19302"
 ICE_CONFIG_NAME = "humble_ice_servers.json"
 MAX_CONTROL_MESSAGE = 1024
 
+# Browser KeyboardEvent.code -> Windows virtual-key code. Deliberately excludes
+# OS/meta keys and system shortcuts; only explicit, host-approved input is sent.
+KEYBOARD_VK = {
+    **{f"Key{chr(c)}": c for c in range(ord("A"), ord("Z") + 1)},
+    **{f"Digit{n}": ord(n) for n in "0123456789"},
+    **{f"F{n}": 0x70 + n - 1 for n in range(1, 13)},
+    "ArrowUp": 0x26, "ArrowDown": 0x28, "ArrowLeft": 0x25, "ArrowRight": 0x27,
+    "Enter": 0x0D, "Escape": 0x1B, "Space": 0x20, "Tab": 0x09,
+    "Backspace": 0x08, "Delete": 0x2E, "Insert": 0x2D,
+    "Home": 0x24, "End": 0x23, "PageUp": 0x21, "PageDown": 0x22,
+    "ShiftLeft": 0xA0, "ShiftRight": 0xA1,
+    "ControlLeft": 0xA2, "ControlRight": 0xA3,
+    "AltLeft": 0xA4, "AltRight": 0xA5,
+}
+
 try:  # Optional Windows virtual Xbox controller (requires ViGEmBus installed).
     import vgamepad as _vgamepad
 except Exception:  # pragma: no cover - optional platform dependency
@@ -205,6 +220,8 @@ class RtcEngine:
         self._pcs: dict[str, RTCPeerConnection] = {}
         self._channels: dict[str, Any] = {}
         self._controller_allowed: set[str] = set()
+        self._keyboard_allowed: set[str] = set()
+        self._pressed_keys: dict[str, set[str]] = {}
         self._gamepads: dict[str, Any] = {}
         self._tasks: set[asyncio.Task] = set()
         self._host_peer: Optional[str] = None      # guest side: who may offer to us
@@ -244,6 +261,8 @@ class RtcEngine:
             if state in ("failed", "closed"):
                 self._pcs.pop(peer_id, None)
                 self._channels.pop(peer_id, None)
+                self._release_keyboard(peer_id)
+                self._keyboard_allowed.discard(peer_id)
                 if peer_id in self._controller_allowed:
                     self._controller_allowed.discard(peer_id)
                     pad = self._gamepads.get(peer_id)
@@ -262,6 +281,8 @@ class RtcEngine:
         self._channels.pop(peer_id, None)
         self._offered.discard(peer_id)
         self._controller_allowed.discard(peer_id)
+        self._keyboard_allowed.discard(peer_id)
+        self._release_keyboard(peer_id)
         pad = self._gamepads.pop(peer_id, None)
         if pad is not None:
             try:
@@ -277,6 +298,8 @@ class RtcEngine:
             try:
                 channel.send(json.dumps({"type": "controller_permission",
                                          "allowed": peer_id in self._controller_allowed}))
+                channel.send(json.dumps({"type": "keyboard_permission",
+                                         "allowed": peer_id in self._keyboard_allowed}))
             except Exception:
                 pass
 
@@ -308,6 +331,65 @@ class RtcEngine:
                     pass
             self._send_control_permission(peer_id)
             self._emit(event="controller_disabled", peer=peer_id)
+
+    @staticmethod
+    def _keyboard_api():
+        if sys.platform != "win32":
+            return None
+        try:
+            import ctypes
+            return ctypes.windll.user32
+        except Exception:
+            return None
+
+    def _release_keyboard(self, peer_id: str) -> None:
+        """Release every key held by this guest; safe to call during teardown."""
+        held = self._pressed_keys.pop(peer_id, set())
+        api = self._keyboard_api()
+        if api is None:
+            return
+        for code in held:
+            vk = KEYBOARD_VK.get(code)
+            if vk is not None:
+                try:
+                    api.keybd_event(vk, 0, 0x0002, 0)  # KEYEVENTF_KEYUP
+                except Exception:
+                    pass
+
+    def _apply_keyboard_state(self, peer_id: str, obj: dict) -> None:
+        if peer_id not in self._keyboard_allowed:
+            return
+        api = self._keyboard_api()
+        if api is None:
+            return
+        raw = obj.get("keys", [])
+        if not isinstance(raw, list) or len(raw) > 40:
+            return
+        wanted = {code for code in raw if isinstance(code, str) and code in KEYBOARD_VK}
+        held = self._pressed_keys.setdefault(peer_id, set())
+        for code in held - wanted:
+            api.keybd_event(KEYBOARD_VK[code], 0, 0x0002, 0)
+        for code in wanted - held:
+            api.keybd_event(KEYBOARD_VK[code], 0, 0, 0)
+        self._pressed_keys[peer_id] = wanted
+
+    async def set_keyboard_allowed(self, peer_id: str, allowed: bool) -> None:
+        """Host-only permission gate for remote keyboard input from one approved guest."""
+        if peer_id not in self._guests:
+            self._emit(event="keyboard_error", peer=peer_id,
+                       message="That guest is not approved.")
+            return
+        if allowed and self._keyboard_api() is None:
+            self._emit(event="keyboard_unavailable", peer=peer_id,
+                       message="Remote keyboard input is supported on Windows hosts only.")
+            return
+        if allowed:
+            self._keyboard_allowed.add(peer_id)
+        else:
+            self._keyboard_allowed.discard(peer_id)
+            self._release_keyboard(peer_id)
+        self._send_control_permission(peer_id)
+        self._emit(event="keyboard_enabled" if allowed else "keyboard_disabled", peer=peer_id)
 
     def _apply_controller_state(self, peer_id: str, obj: dict) -> None:
         if peer_id not in self._controller_allowed:
@@ -405,6 +487,8 @@ class RtcEngine:
                 return
             if isinstance(obj, dict) and obj.get("type") == "controller_state":
                 self._apply_controller_state(peer_id, obj)
+            elif isinstance(obj, dict) and obj.get("type") == "keyboard_state":
+                self._apply_keyboard_state(peer_id, obj)
 
         pc.addTrack(self._relay.subscribe(self._source))
         await pc.setLocalDescription(await pc.createOffer())
@@ -504,6 +588,9 @@ class RtcEngine:
         self._guests.clear()
         self._offered.clear()
         self._controller_allowed.clear()
+        self._keyboard_allowed.clear()
+        for peer in list(self._pressed_keys):
+            self._release_keyboard(peer)
         for pad in self._gamepads.values():
             try:
                 pad.reset(); pad.update()
@@ -548,6 +635,7 @@ class RtcRunner:
     def stop_sharing(self):              return self._call(self.engine.stop_sharing)
     def guest_approved(self, peer):      return self._call(self.engine.guest_approved, peer)
     def set_controller_allowed(self, peer, allowed): return self._call(self.engine.set_controller_allowed, peer, allowed)
+    def set_keyboard_allowed(self, peer, allowed): return self._call(self.engine.set_keyboard_allowed, peer, allowed)
     def peer_left(self, peer):           return self._call(self.engine.peer_left, peer)
     def handle_signal(self, peer, data): return self._call(self.engine.handle_signal, peer, data)
     def close_all(self):                 return self._call(self.engine.close_all)
