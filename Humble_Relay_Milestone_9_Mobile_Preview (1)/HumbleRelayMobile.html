@@ -689,3 +689,35 @@ body.playing.edit-mode #controlOverlay>#customKeyStickHost.custom-key-stick-floa
  #controlOverlay>#customKeyStickHost.custom-key-stick-floating .custom-key-stick{width:78px!important;height:78px!important}
 }
 </style>
+
+
+<style>
+/* Make every user-added keyboard key draggable in Edit layout, not just the original gamepad controls. */
+#keyboardWrap .custom-keypad .key.draggable{touch-action:none!important;user-select:none!important;cursor:grab}
+body.playing.edit-mode #keyboardWrap .custom-keypad .key.draggable{outline:1px dashed #e4c8ff;cursor:grabbing;touch-action:none!important}
+
+/* When the host enables gamepad input, group LB / LT / RT / RB across the screen center. */
+body.playing #controlsWrap>.gamepad-shoulder-row{
+ position:absolute!important;top:50%!important;left:50%!important;right:auto!important;
+ bottom:auto!important;inset:auto!important;transform:translate(-50%,-50%)!important;
+ width:min( min(92vw,480px), calc(100% - 24px))!important;height:auto!important;
+ display:flex!important;flex-direction:row!important;justify-content:center!important;
+ align-items:center!important;gap:clamp(7px,2vw,14px)!important;
+ margin:0!important;pointer-events:none!important;z-index:18!important;
+}
+body.playing #controlsWrap>.gamepad-shoulder-row button,
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(1),
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(2),
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(3),
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){
+ position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;
+ transform:none!important;display:block!important;flex:1 1 0!important;
+ width:auto!important;min-width:0!important;max-width:104px!important;
+ min-height:clamp(42px,7vh,56px)!important;padding:8px 5px!important;
+ pointer-events:auto!important;font-size:clamp(11px,2.8vw,14px)!important;
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.playing #controlsWrap>.gamepad-shoulder-row{top:50%!important;width:min(72vw,420px)!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row button{min-height:36px!important}
+}
+</style>
