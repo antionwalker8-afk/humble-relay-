@@ -209,6 +209,15 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4) button{padding:6px 10px!impo
 @media(max-width:600px){body.playing #controlsWrap>.smallrow:nth-of-type(3){top:calc(env(safe-area-inset-top) + 52px);left:8px;right:8px;gap:6px}body.playing #controlsWrap>.smallrow:nth-of-type(3) button{min-height:36px;padding:7px 5px!important;font-size:11px!important}body.playing #controlsWrap>.smallrow:nth-of-type(4){bottom:calc(env(safe-area-inset-bottom) + 112px);left:8px}}
 @media(orientation:landscape) and (max-height:520px){body.playing #controlsWrap>.smallrow:nth-of-type(3){top:calc(env(safe-area-inset-top) + 44px);left:10px;right:10px;max-width:58%}body.playing #controlsWrap>.smallrow:nth-of-type(3) button{min-height:30px;padding:5px 8px!important;font-size:10px!important}body.playing #controlsWrap>.smallrow:nth-of-type(4){bottom:96px}}
 
+
+/* Shoulder and trigger buttons sit along the lower edge for easier reach. */
+body.playing #controlsWrap>.smallrow:nth-of-type(3){top:calc(env(safe-area-inset-top) + 100px);left:50%;right:auto;width:auto;max-width:none;transform:translateX(-50%);justify-content:center;gap:12px}
+body.playing #controlsWrap>.smallrow:nth-of-type(3) button{flex:0 0 auto;min-width:76px}
+body.playing #controlsWrap>.smallrow:nth-of-type(4){position:absolute;z-index:9;top:auto;bottom:calc(env(safe-area-inset-bottom) + clamp(110px,30vw,146px) + 25px);left:10px;right:10px;width:auto;display:flex;justify-content:space-between;gap:8px;margin:0;pointer-events:none}
+body.playing #controlsWrap>.smallrow:nth-of-type(4) button{pointer-events:auto;flex:1;min-width:0;min-height:38px;padding:8px 10px!important;border:1px solid #e8d4ff!important;border-radius:11px!important;background:linear-gradient(145deg,#4a2b69f2,#241433f2)!important;color:#fff!important;font-size:12px!important;font-weight:900!important;box-shadow:0 5px 18px #0009,0 0 0 1px #a96be955;backdrop-filter:blur(12px)}
+@media(max-width:600px){body.playing #controlsWrap>.smallrow:nth-of-type(3){top:calc(env(safe-area-inset-top) + 90px);gap:8px}body.playing #controlsWrap>.smallrow:nth-of-type(3) button{min-width:66px;min-height:34px;padding:6px 9px!important;font-size:11px!important}body.playing #controlsWrap>.smallrow:nth-of-type(4){bottom:calc(env(safe-area-inset-bottom) + 112px);left:8px;right:8px;gap:6px}body.playing #controlsWrap>.smallrow:nth-of-type(4) button{min-height:36px;padding:7px 5px!important;font-size:11px!important}}
+@media(orientation:landscape) and (max-height:520px){body.playing #controlsWrap>.smallrow:nth-of-type(3){top:calc(env(safe-area-inset-top) + 74px)}body.playing #controlsWrap>.smallrow:nth-of-type(4){bottom:96px}}
+
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>Humble Relay</h1><p>Play together, wherever you are.</p></div></div><span class="pill" id="connectionPill">NOT CONNECTED</span></header>
@@ -240,8 +249,8 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4) button{padding:6px 10px!impo
 <div class="controls" id="gamepad">
 <div class="cluster"><div class="stick draggable" id="stick"><div class="nub" id="nub"></div></div></div>
 <div class="cluster"><button class="btn draggable" data-b="y">Y</button><button class="btn draggable" data-b="x">X</button><button class="btn draggable" data-b="b">B</button><button class="btn draggable" data-b="a">A</button></div></div>
-<div class="smallrow"><button class="secondary draggable" data-b="lb">LB</button><button class="secondary draggable" data-b="back">BACK</button><button class="secondary draggable" data-b="start">START</button><button class="secondary draggable" data-b="rb">RB</button></div>
-<div class="smallrow"><button class="secondary draggable" data-b="lt">LT</button><button class="secondary draggable" data-b="rt">RT</button></div>
+<div class="smallrow"><button class="secondary draggable" data-b="back">BACK</button><button class="secondary draggable" data-b="start">START</button></div>
+<div class="smallrow"><button class="secondary draggable" data-b="lb">LB</button><button class="secondary draggable" data-b="lt">LT</button><button class="secondary draggable" data-b="rt">RT</button><button class="secondary draggable" data-b="rb">RB</button></div>
 </div>
 <div id="keyboardWrap" class="hidden">
 <div class="panel-head"><div><h2>Keyboard controls</h2><p class="eyebrow">Tap keys or use a connected keyboard</p></div><span class="pill">ACTIVE</span></div>
