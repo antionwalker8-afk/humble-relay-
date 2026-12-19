@@ -1,0 +1,44 @@
+name: Build Humble Relay Guest for Windows
+
+on:
+  push:
+    branches: [humble-relay-stardesk-ui]
+    paths:
+      - 'Humble_Relay_Milestone_9_Mobile_Preview (1)/**'
+      - '.github/workflows/build-guest-exe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: 'Humble_Relay_Milestone_9_Mobile_Preview (1)/requirements_guest.txt'
+      - name: Install dependencies
+        working-directory: 'Humble_Relay_Milestone_9_Mobile_Preview (1)'
+        run: python -m pip install -r requirements_guest.txt
+      - name: Build standalone EXE
+        working-directory: 'Humble_Relay_Milestone_9_Mobile_Preview (1)'
+        run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name HumbleRelayGuest
+          --collect-all aiortc --collect-all aioice --collect-all av
+          --collect-all PyQt6 --collect-all pygame
+          --hidden-import=websocket
+          HumbleRelayGuest.py
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: HumbleRelayGuest-Windows
+          path: 'Humble_Relay_Milestone_9_Mobile_Preview (1)/dist/HumbleRelayGuest.exe'
+          if-no-files-found: error
+          retention-days: 30
