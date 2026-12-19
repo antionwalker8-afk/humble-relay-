@@ -373,6 +373,7 @@ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){right:calc(
 <div class="panel-head"><div><h2>Keyboard controls</h2><p class="eyebrow">Tap keys or use a connected keyboard</p></div><button type="button" class="secondary" id="hideKeyboardTab" style="padding:6px 9px;font-size:10px">Hide tab</button></div>
 <p class="hintline">No full keyboard is shown. Add only the buttons you want below.</p>
 <div class="keypad custom-keypad" id="keypad"></div>
+<button type="button" class="secondary key-finder-toggle" id="toggleKeyFinder" aria-expanded="true">− Hide key finder</button>
 <div class="key-finder">
  <label for="keySearch">Find a key</label>
  <input id="keySearch" type="search" autocomplete="off" placeholder="Search: space, enter, arrows, F1…">
@@ -521,6 +522,7 @@ function renderKeySearch(){
  });
 }
 $('keySearch').addEventListener('input',renderKeySearch);
+$('toggleKeyFinder').addEventListener('click',()=>{const finder=$('keyboardWrap').querySelector('.key-finder'),opening=finder.classList.contains('hidden');finder.classList.toggle('hidden',!opening);$('toggleKeyFinder').textContent=opening?'− Hide key finder':'＋ Find keys';$('toggleKeyFinder').setAttribute('aria-expanded',String(opening));});
 renderKeySearch();
 try{
  const savedStick=JSON.parse(localStorage.getItem('humbleRelayCustomStick')||'null');
@@ -627,5 +629,34 @@ body.playing #controlsWrap>.gamepad-menu-row button{min-width:64px;background:rg
  body.playing #controlsWrap>.smallrow button{min-width:38px;padding:5px 7px}
  body.playing #controlsWrap>.gamepad-menu-row{top:calc(env(safe-area-inset-top) + 87px)}
  body.playing #controlsWrap>.controls{bottom:calc(env(safe-area-inset-bottom) + 8px)}
+}
+</style>
+
+<style>
+/* Fix shoulder controls: keep LB/LT on the left and RT/RB on the right. */
+body.playing #controlsWrap>.gamepad-shoulder-row{
+ position:absolute!important;inset:0!important;display:block!important;
+ top:0!important;left:0!important;right:0!important;bottom:0!important;
+ margin:0!important;pointer-events:none!important;z-index:8!important;
+}
+body.playing #controlsWrap>.gamepad-shoulder-row button{
+ position:absolute!important;top:42%!important;min-width:52px!important;
+ min-height:40px!important;width:clamp(48px,9vw,66px)!important;
+ pointer-events:auto!important;display:block!important;
+}
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(1){left:calc(env(safe-area-inset-left) + 12px)!important}
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(2){left:calc(env(safe-area-inset-left) + 12px)!important;top:calc(42% + 49px)!important}
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(3){right:calc(env(safe-area-inset-right) + 12px)!important;left:auto!important}
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){right:calc(env(safe-area-inset-right) + 12px)!important;left:auto!important;top:calc(42% + 49px)!important}
+/* Earlier nth-of-type rules accidentally hid both menu and shoulder rows. */
+body.playing #controlsWrap>.gamepad-menu-row{display:flex!important;pointer-events:none!important}
+body.playing #controlsWrap>.gamepad-menu-row button{pointer-events:auto!important}
+body.playing #controlsWrap>.gamepad-shoulder-row{visibility:visible!important;opacity:1!important}
+#keyboardWrap .key-finder-toggle{width:100%;margin:8px 0 0;padding:8px 10px;font-size:11px}
+#keyboardWrap .key-finder.hidden{display:none!important}
+@media(max-width:600px){
+ body.playing #controlsWrap>.gamepad-shoulder-row button{top:40%!important;min-height:38px!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(2),
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){top:calc(40% + 46px)!important}
 }
 </style>
