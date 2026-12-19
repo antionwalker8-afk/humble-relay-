@@ -303,6 +303,38 @@ body.playing #controlsWrap>.smallrow:nth-of-type(3),body.playing #controlsWrap>.
  body.playing #controlsWrap>.gamepad-menu-row{top:calc(env(safe-area-inset-top) + 75px)!important}
  body.playing #controlsWrap>.gamepad-shoulder-row button{min-height:30px!important}
 }
+
+/* Place shoulder controls on the side rails; keep each button draggable in Edit layout. */
+body.playing #controlsWrap>.gamepad-shoulder-row{
+ position:absolute!important;inset:0!important;top:0!important;left:0!important;right:0!important;
+ display:block!important;margin:0!important;pointer-events:none!important;z-index:13!important;
+}
+body.playing #controlsWrap>.gamepad-shoulder-row button{
+ position:absolute!important;pointer-events:auto!important;min-width:clamp(42px,11vw,58px)!important;
+ min-height:clamp(42px,9vh,54px)!important;padding:7px 5px!important;
+ border:1px solid #e8d4ff!important;border-radius:13px!important;
+ background:linear-gradient(145deg,#59337bf2,#241433f2)!important;
+ color:#fff!important;font-size:clamp(10px,2.6vw,13px)!important;font-weight:900!important;
+ box-shadow:0 5px 18px #0009,0 0 0 1px #a96be955!important;backdrop-filter:blur(12px);
+}
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(1){left:calc(env(safe-area-inset-left) + 9px)!important;top:42%!important}
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(2){left:calc(env(safe-area-inset-left) + 9px)!important;top:calc(42% + 54px)!important}
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(3){right:calc(env(safe-area-inset-right) + 9px)!important;top:42%!important}
+body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){right:calc(env(safe-area-inset-right) + 9px)!important;top:calc(42% + 54px)!important}
+@media(max-width:600px){
+ body.playing #controlsWrap>.gamepad-shoulder-row button{min-width:42px!important;min-height:44px!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(1),
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(2){left:calc(env(safe-area-inset-left) + 5px)!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(3),
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){right:calc(env(safe-area-inset-right) + 5px)!important}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.playing #controlsWrap>.gamepad-shoulder-row button{min-width:48px!important;min-height:34px!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(1){left:calc(env(safe-area-inset-left) + 8px)!important;top:38%!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(2){left:calc(env(safe-area-inset-left) + 8px)!important;top:calc(38% + 40px)!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(3){right:calc(env(safe-area-inset-right) + 8px)!important;top:38%!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){right:calc(env(safe-area-inset-right) + 8px)!important;top:calc(38% + 40px)!important}
+}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>Humble Relay</h1><p>Play together, wherever you are.</p></div></div><span class="pill" id="connectionPill">NOT CONNECTED</span></header>
