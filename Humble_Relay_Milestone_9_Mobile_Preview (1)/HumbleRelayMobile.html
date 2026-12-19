@@ -247,6 +247,25 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4) button{pointer-events:auto;f
  #keyboardWrap .key{min-height:25px!important}
 }
 
+
+/* User-configurable four-way key stick */
+.key-stick-builder{margin:12px 0 4px;padding:10px;border:1px solid #ffffff26;border-radius:13px;background:#120d1dbd}
+.key-stick-title{display:flex;flex-direction:column;gap:3px;margin-bottom:9px}
+.key-stick-title strong{font-size:12px;color:#ead8ff}
+.key-stick-title span,.key-stick-builder .hintline{font-size:9px;color:#bda9d0}
+.key-stick-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.key-stick-fields label{font-size:9px;color:#cdb8e3;display:flex;flex-direction:column;gap:4px}
+.key-stick-fields input{width:100%;min-width:0;padding:7px 4px;text-align:center;font-size:12px}
+#customKeyStickHost{display:flex;justify-content:center;padding:9px 0 3px}
+.custom-key-stick{width:clamp(116px,32vw,154px);height:clamp(116px,32vw,154px);position:relative;border-radius:50%;border:2px solid #9b72bc;background:radial-gradient(circle,#3d2852,#1a1127 72%);box-shadow:inset 0 0 18px #0008,0 5px 16px #0006;touch-action:none;user-select:none}
+.custom-key-stick .stick-direction{position:absolute;color:#e8d6ff;font-size:12px;font-weight:700;min-width:25px;text-align:center;opacity:.9;pointer-events:none}
+.custom-key-stick .stick-direction.up{top:9px;left:50%;transform:translateX(-50%)}
+.custom-key-stick .stick-direction.down{bottom:9px;left:50%;transform:translateX(-50%)}
+.custom-key-stick .stick-direction.left{left:9px;top:50%;transform:translateY(-50%)}
+.custom-key-stick .stick-direction.right{right:9px;top:50%;transform:translateY(-50%)}
+.custom-key-stick .custom-stick-nub{position:absolute;width:38%;height:38%;left:31%;top:31%;border-radius:50%;background:linear-gradient(145deg,#e2c4ff,#8749bd);border:2px solid #f0dcff;box-shadow:0 3px 12px #0009;pointer-events:none}
+.custom-key-stick.active{border-color:#d9b6ff;box-shadow:0 0 0 3px #9a60d533,inset 0 0 18px #0008}
+@media(max-width:420px){.key-stick-fields{gap:4px}.key-stick-fields label{font-size:8px}.key-stick-fields input{font-size:11px;padding:6px 2px}}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>Humble Relay</h1><p>Play together, wherever you are.</p></div></div><span class="pill" id="connectionPill">NOT CONNECTED</span></header>
@@ -298,6 +317,18 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4) button{pointer-events:auto;f
 <button class="key" data-code="ControlLeft">CTRL</button><button class="key" data-code="AltLeft">ALT</button><button class="key" data-code="MetaLeft">WIN</button><button class="key" data-code="Space" style="grid-column:span 2">SPACE</button><button class="key" data-code="ArrowUp">↑</button>
 <button class="key" data-code="ArrowLeft">←</button><button class="key" data-code="ArrowDown">↓</button><button class="key" data-code="ArrowRight">→</button><button class="key" data-code="Home">HOME</button><button class="key" data-code="End">END</button>
 </div>
+<section class="key-stick-builder" aria-label="Custom directional key stick">
+ <div class="key-stick-title"><strong>Build your own key stick</strong><span>Assign a keyboard key to each direction</span></div>
+ <div class="key-stick-fields">
+  <label>↑ Up<input id="stickKeyUp" maxlength="12" value="W" placeholder="W"></label>
+  <label>← Left<input id="stickKeyLeft" maxlength="12" value="A" placeholder="A"></label>
+  <label>↓ Down<input id="stickKeyDown" maxlength="12" value="S" placeholder="S"></label>
+  <label>→ Right<input id="stickKeyRight" maxlength="12" value="D" placeholder="D"></label>
+ </div>
+ <button type="button" class="secondary" id="createKeyStick">Create / update stick</button>
+ <div id="customKeyStickHost"></div>
+ <p class="hintline">Hold a direction, or move diagonally to hold two keys. Keyboard permission must be enabled by the host.</p>
+</section>
 <p class="hintline" id="physicalPadStatus">Bluetooth controller: connect it in your phone's Bluetooth settings, then press any button.</p>
 <div class="custom-row"><input id="customKey" maxlength="12" placeholder="Add key (F1, SPACE, A, 1…)"><button class="secondary" id="addKey">＋ Add key</button></div>
 <p class="hintline">Add letters, numbers, F-keys, arrows, modifiers, and common special keys. Drag keys in Edit layout; your custom keyboard is saved on this device. Host approval is required before any key is sent.</p>
@@ -347,6 +378,69 @@ function saveCustom(){try{const base=new Set(['Escape','Tab','Backquote','Backsp
 $('addKey').addEventListener('click',()=>{addCustom($('customKey').value.trim());$('customKey').value='';});
 $('customKey').addEventListener('keydown',e=>{if(e.key==='Enter'){$('addKey').click();}});
 try{const saved=JSON.parse(localStorage.getItem('humbleRelayCustomKeys')||'[]');saved.forEach(c=>{if(typeof c==='string')addCustom(c);});}catch{}
+
+// Build a virtual analog-style stick that presses four user-assigned keyboard keys.
+const keyStickDirections=['up','left','down','right'];
+let customStickMap=null,customStickPointer=null;
+const customStickHeld=new Set();
+function saveCustomStickMap(){
+ try{localStorage.setItem('humbleRelayCustomStick',JSON.stringify(customStickMap));}catch{}
+}
+function setCustomStickKeys(next){
+ for(const code of customStickHeld)if(!next.has(code))releaseKey(code);
+ for(const code of next)if(!customStickHeld.has(code))pressKey(code);
+ customStickHeld.clear();next.forEach(code=>customStickHeld.add(code));
+}
+function createCustomKeyStick(){
+ const labels={up:$('stickKeyUp').value,left:$('stickKeyLeft').value,down:$('stickKeyDown').value,right:$('stickKeyRight').value};
+ const mapped={};
+ for(const dir of keyStickDirections){
+  const code=codeFromLabel(labels[dir]);
+  if(!code){$('controlHint').textContent='Enter a valid key for '+dir.toUpperCase()+'. Try W, A, S, D, SPACE, or an arrow.';return;}
+  mapped[dir]=code;
+ }
+ customStickMap=mapped;saveCustomStickMap();
+ const host=$('customKeyStickHost');host.innerHTML='';
+ const pad=document.createElement('div');pad.className='custom-key-stick draggable';pad.id='customKeyStick';pad.setAttribute('role','group');pad.setAttribute('aria-label','Custom directional keyboard stick');
+ for(const dir of keyStickDirections){const mark=document.createElement('span');mark.className='stick-direction '+dir;mark.textContent=labelFromCode(mapped[dir]);pad.appendChild(mark);}
+ const nubEl=document.createElement('div');nubEl.className='custom-stick-nub';pad.appendChild(nubEl);host.appendChild(pad);
+ let activePointer=null;
+ function updateStick(e){
+  const r=pad.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/(r.width*.34),dy=(e.clientY-(r.top+r.height/2))/(r.height*.34);
+  const x=Math.max(-1,Math.min(1,dx)),y=Math.max(-1,Math.min(1,dy));
+  const dist=Math.hypot(x,y),scale=dist>1?1/dist:1;
+  const px=x*scale*r.width*.25,py=y*scale*r.height*.25;
+  nubEl.style.transform='translate('+px+'px,'+py+'px)';
+  const next=new Set(),threshold=.28;
+  if(y < -threshold)next.add(mapped.up);
+  if(y > threshold)next.add(mapped.down);
+  if(x < -threshold)next.add(mapped.left);
+  if(x > threshold)next.add(mapped.right);
+  setCustomStickKeys(next);pad.classList.toggle('active',next.size>0);
+ }
+ function endStick(e){
+  if(e.pointerId!==activePointer)return;
+  activePointer=null;setCustomStickKeys(new Set());nubEl.style.transform='translate(0,0)';pad.classList.remove('active');
+ }
+ pad.addEventListener('pointerdown',e=>{
+  if(editing){startDrag(e,pad);return;}
+  if(!keyboardAllowed){$('controlHint').textContent='Ask the host to enable keyboard permission to use your custom key stick.';return;}
+  e.preventDefault();activePointer=e.pointerId;pad.setPointerCapture(activePointer);updateStick(e);
+ });
+ pad.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)updateStick(e);});
+ pad.addEventListener('pointerup',endStick);pad.addEventListener('pointercancel',endStick);
+ $('controlHint').textContent='Custom stick ready. Hold a direction or move diagonally to press two mapped keys.';
+}
+$('createKeyStick').addEventListener('click',createCustomKeyStick);
+try{
+ const savedStick=JSON.parse(localStorage.getItem('humbleRelayCustomStick')||'null');
+ if(savedStick&&keyStickDirections.every(d=>typeof savedStick[d]==='string')){
+  customStickMap=savedStick;
+  $('stickKeyUp').value=labelFromCode(savedStick.up);$('stickKeyLeft').value=labelFromCode(savedStick.left);
+  $('stickKeyDown').value=labelFromCode(savedStick.down);$('stickKeyRight').value=labelFromCode(savedStick.right);
+  createCustomKeyStick();
+ }
+}catch{}
 function startDrag(e,el){e.preventDefault();const sx=e.clientX,sy=e.clientY,ox=parseFloat(el.dataset.dx||0),oy=parseFloat(el.dataset.dy||0);el.setPointerCapture(e.pointerId);const move=ev=>{el.dataset.dx=ox+ev.clientX-sx;el.dataset.dy=oy+ev.clientY-sy;el.style.transform='translate('+el.dataset.dx+'px,'+el.dataset.dy+'px)';};const end=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',end);el.removeEventListener('pointercancel',end);};el.addEventListener('pointermove',move);el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);}
 function saveLayout(){try{const items=[...document.querySelectorAll('.draggable')].map((el,i)=>({i,dx:el.dataset.dx||0,dy:el.dataset.dy||0}));localStorage.setItem('humbleRelayLayout',JSON.stringify({items,size:$('controlSize').value,stickSize:$('stickSize').value}));}catch{}}
 function loadLayout(){try{const saved=JSON.parse(localStorage.getItem('humbleRelayLayout')||'null');const items=Array.isArray(saved)?saved:(saved?.items||[]);if(saved&&!Array.isArray(saved)){if(saved.size){$('controlSize').value=saved.size;document.documentElement.style.setProperty('--control-scale',Number(saved.size)/100);}if(saved.stickSize){$('stickSize').value=saved.stickSize;document.documentElement.style.setProperty('--stick-scale',Number(saved.stickSize)/100);}}const els=[...document.querySelectorAll('.draggable')];items.forEach(o=>{const el=els[o.i];if(!el)return;el.dataset.dx=o.dx;el.dataset.dy=o.dy;el.style.transform='translate('+o.dx+'px,'+o.dy+'px)';});}catch{}}
