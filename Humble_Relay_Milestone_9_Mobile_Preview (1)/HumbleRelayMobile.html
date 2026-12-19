@@ -140,14 +140,58 @@ body.playing .overlay-shell>.toolbar{top:calc(env(safe-area-inset-top) + 50px)}
  body.playing #leave{bottom:calc(env(safe-area-inset-bottom) + 4px)}
 }
 
+
+/* Mobile refresh v2: redesigned join screen and stronger visual hierarchy. */
+:root{color-scheme:dark;--bg:#080d1a;--panel:#111b31;--panel2:#172642;--line:#263d60;--accent:#57d6c7;--accent2:#91fff0;--muted:#a8bad2;--text:#f3f8ff;--danger:#e45b78}
+body{background:radial-gradient(ellipse at 18% 0%,#174b61 0,transparent 42%),radial-gradient(ellipse at 95% 20%,#3a2366 0,transparent 38%),#080d1a;color:var(--text);padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
+main{max-width:760px;padding:26px 0 42px}
+.top{margin-bottom:30px}.logo{border-radius:15px;background:linear-gradient(145deg,#74f1dc,#3286c7);color:#061a28;box-shadow:0 8px 34px #46d9cb55}
+.brand h1{font-size:21px;letter-spacing:.4px}.brand p{color:#9db4d0}
+.pill{background:#12283a;border:1px solid #2d6274;color:#a9fff1;letter-spacing:.08em;font-weight:750}
+.panel{background:linear-gradient(145deg,#14213af2,#0d172af5);border:1px solid #29415f;border-radius:25px;box-shadow:0 22px 70px #0007;backdrop-filter:blur(18px);padding:clamp(20px,5vw,34px)}
+.join-card{position:relative;overflow:hidden;max-width:590px;margin:0 auto;padding:clamp(23px,6vw,42px)}
+.join-card:before{content:"";position:absolute;width:260px;height:260px;right:-110px;top:-135px;border-radius:50%;background:#4dd9ca1c;filter:blur(2px);pointer-events:none}
+.join-hero{position:relative;margin-bottom:28px}
+.join-kicker{display:inline-flex;align-items:center;gap:8px;color:#83f4e3;font-size:11px;font-weight:850;letter-spacing:.17em;text-transform:uppercase;margin-bottom:17px}
+.join-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#57d6c7;box-shadow:0 0 14px #57d6c7}
+.join-hero h2{font-size:clamp(30px,7vw,43px);line-height:1.04;letter-spacing:-1.2px;margin:0 0 13px;max-width:440px}
+.join-hero h2 span{color:#75eadb}
+.join-hero p{font-size:14px;line-height:1.65;color:#a9bdd5;max-width:430px;margin:0}
+.join-form{position:relative;display:grid;gap:11px}
+.join-form label{font-size:12px;font-weight:750;letter-spacing:.04em;color:#c2d3e8;margin:7px 0 0}
+.join-form input{width:100%;min-height:52px;border:1px solid #314a6a;border-radius:13px;background:#091426;color:#f4f8ff;padding:0 15px;font-size:16px;outline:none}
+.join-form input:focus{border-color:#5ddccc;box-shadow:0 0 0 3px #57d6c722}
+#code{font-size:20px;font-weight:850;letter-spacing:.24em;text-transform:uppercase}
+button.wide,#join{min-height:54px;border:0;border-radius:14px;background:linear-gradient(100deg,#5ce1ce,#54b8dc);color:#071a28;font-size:15px;font-weight:900;box-shadow:0 10px 28px #46d9c533;margin-top:12px}
+button.wide:disabled{opacity:.55}
+.join-note{display:flex;gap:11px;align-items:flex-start;margin-top:19px;padding:13px 14px;border:1px solid #263d59;border-radius:13px;background:#0b1728;color:#9fb4cc;font-size:12px;line-height:1.55}
+.join-note strong{color:#d8e8f8}
+.join-note .note-icon{font-size:17px;line-height:1.2}
+.status{margin-top:13px;color:#a9c1d5;font-size:12px;line-height:1.5}
+#playPanel{margin-top:20px}
+#playPanel .video-wrap{border:1px solid #2c4866;border-radius:18px;overflow:hidden;background:#030812}
+#playPanel .panel-head h2{font-size:19px}
+.secondary{border:1px solid #35516d;background:#152741;color:#d8e9f7;border-radius:11px}
+@media(max-width:520px){body{padding-left:12px;padding-right:12px}main{padding-top:18px}.top{margin-bottom:23px}.join-card{border-radius:22px}.join-hero h2{font-size:34px}}
+
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>Humble Relay</h1><p>Play together, wherever you are.</p></div></div><span class="pill" id="connectionPill">NOT CONNECTED</span></header>
-<section class="panel" id="joinPanel">
-<div class="panel-head"><div><h2>Join a room</h2><p class="eyebrow">Connect to a friend's PC with a room code.</p></div><span class="pill">PRIVATE</span></div>
-<label for="name">Display name</label><input id="name" maxlength="32" value="Mobile Player" autocomplete="nickname">
-<label for="code">Six-character room code</label><input id="code" maxlength="6" placeholder="ABC123" autocapitalize="characters" autocomplete="off" inputmode="text">
-<button class="wide" id="join">Request to join room</button><div class="status" id="status">The host must approve your request before screen sharing or controls begin.</div>
+<section class="panel join-card" id="joinPanel">
+<div class="join-hero">
+<div class="join-kicker">Private remote session · Mobile</div>
+<h2>Your PC.<br><span>Right here.</span></h2>
+<p>Join a friend's Humble Relay room to watch their screen and use approved remote controls from your phone.</p>
+</div>
+<div class="join-form">
+<label for="name">YOUR DISPLAY NAME</label>
+<input id="name" maxlength="32" value="Mobile Player" autocomplete="nickname">
+<label for="code">ROOM CODE</label>
+<input id="code" maxlength="6" placeholder="ENTER 6-CHARACTER CODE" autocapitalize="characters" autocomplete="off" inputmode="text">
+<button class="wide" id="join">Join private room&nbsp; →</button>
+<div class="status" id="status">Waiting to connect. Your friend will need to approve your request before screen sharing or controls begin.</div>
+</div>
+<div class="join-note"><span class="note-icon">🔒</span><span><strong>Host-controlled access</strong><br>Your friend approves the connection and chooses whether to enable gamepad or keyboard input.</span></div>
 </section>
 <section class="panel hidden" id="playPanel">
 <div class="panel-head"><div><h2>Live screen</h2><p class="eyebrow" id="playStatus">Waiting for host approval.</p></div><span class="pill" id="permissionPill">VIEW ONLY</span></div>
