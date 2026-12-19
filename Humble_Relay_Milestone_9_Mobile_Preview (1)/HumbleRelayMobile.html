@@ -99,6 +99,47 @@ button{border:1px solid transparent;border-radius:12px;background:linear-gradien
 .overlay-shell #keyboardWrap .keypad{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .overlay-shell #keyboardWrap .key{min-height:31px;font-size:10px;padding:4px 1px;touch-action:manipulation}
 #physicalPadStatus{font-size:10px;color:#d1b9e8;margin:8px 2px 0;text-align:center}
+
+/* Mobile fit fix: immersive viewport, no document scrolling, edge-mounted controls. */
+html,body{width:100%;height:100%;min-height:100%;overscroll-behavior:none}
+body.playing{padding:0!important;margin:0;overflow:hidden;background:#030207}
+body.playing main{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden}
+body.playing>.top,body.playing main>.top{display:none!important}
+body.playing #playPanel{position:fixed;inset:0;z-index:50;width:100vw;height:100dvh;min-height:0;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#030207}
+body.playing #playPanel>.panel-head{display:none!important}
+body.playing #videoStage{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;border:0;border-radius:0;background:#030207;overflow:hidden}
+body.playing #videoStage>video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain}
+body.playing #controlOverlay{position:absolute;inset:0;width:100%;height:100%;max-height:none;overflow:hidden;padding:0;background:transparent}
+body.playing .overlay-tabs{top:calc(env(safe-area-inset-top) + 8px)}
+body.playing #overlayToggle{top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 8px)}
+body.playing #screenFullscreen{top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px)}
+body.playing .overlay-shell #controlsWrap>.controls{left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 12px);align-items:end}
+body.playing .overlay-shell #controlsWrap>.smallrow:first-of-type{top:calc(env(safe-area-inset-top) + 54px);left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px)}
+body.playing .overlay-shell #controlsWrap>.smallrow:last-of-type{bottom:calc(env(safe-area-inset-bottom) + clamp(104px,29vw,140px) + 25px)}
+body.playing #leave{position:absolute;z-index:12;left:50%;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:translateX(-50%);width:auto;margin:0;padding:7px 12px;font-size:10px;opacity:.82;background:#21152dcc;border:1px solid #ffffff45;backdrop-filter:blur(10px)}
+body.playing #leave:active{transform:translateX(-50%) scale(.97)}
+body.playing #videoTag{top:calc(env(safe-area-inset-top) + 54px);left:10px}
+body.playing #keyboardWrap:not(.hidden){top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:min(70dvh,520px);overflow:auto}
+body.playing .overlay-shell>.toolbar{top:calc(env(safe-area-inset-top) + 50px)}
+@media(max-width:600px){
+ body.playing .overlay-shell #controlsWrap>.controls{bottom:calc(env(safe-area-inset-bottom) + 15px)}
+ body.playing .overlay-shell .stick{width:clamp(88px,25vw,116px);height:clamp(88px,25vw,116px)}
+ body.playing .overlay-shell .nub{width:36px;height:36px;left:calc(50% - 18px);top:calc(50% - 18px)}
+ body.playing .overlay-shell #controlsWrap>.controls>.cluster:nth-child(2){grid-template-columns:repeat(2,clamp(36px,10vw,46px));grid-template-rows:repeat(2,clamp(36px,10vw,46px));gap:5px}
+ body.playing .overlay-shell .btn{width:clamp(36px,10vw,46px);height:clamp(36px,10vw,46px)}
+ body.playing .overlay-shell #controlsWrap>.smallrow:first-of-type button{padding:6px 8px;font-size:9px}
+ body.playing #leave{bottom:calc(env(safe-area-inset-bottom) + 5px)}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body.playing .overlay-shell #controlsWrap>.controls{bottom:calc(env(safe-area-inset-bottom) + 5px)}
+ body.playing .overlay-shell .stick{width:78px;height:78px}
+ body.playing .overlay-shell .nub{width:32px;height:32px;left:calc(50% - 16px);top:calc(50% - 16px)}
+ body.playing .overlay-shell #controlsWrap>.controls>.cluster:nth-child(2){grid-template-columns:repeat(2,36px);grid-template-rows:repeat(2,36px)}
+ body.playing .overlay-shell .btn{width:36px;height:36px}
+ body.playing .overlay-shell #controlsWrap>.smallrow:first-of-type{top:calc(env(safe-area-inset-top) + 45px)}
+ body.playing #leave{bottom:calc(env(safe-area-inset-bottom) + 4px)}
+}
+
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>Humble Relay</h1><p>Play together, wherever you are.</p></div></div><span class="pill" id="connectionPill">NOT CONNECTED</span></header>
@@ -160,7 +201,7 @@ function sendSignal(peer,data){send({type:'signal',peer,data});}
 function sendKeyboard(){if(keyboardAllowed&&channel&&channel.readyState==='open')try{channel.send(JSON.stringify({type:'keyboard_state',keys:[...heldKeys]}));}catch{}}
 function releaseKeys(){heldKeys.clear();keyButtons().forEach(b=>b.classList.remove('active'));sendKeyboard();}
 function releaseGamepad(){state.buttons={};state.leftX=state.leftY=state.leftTrigger=state.rightTrigger=0;$('nub').style.transform='translate(0,0)';transmit();}
-function cleanup(){releaseKeys();releaseGamepad();if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(channel){try{channel.close()}catch{}}channel=null;if(pc){try{pc.close()}catch{}}pc=null;if(ws){try{ws.close()}catch{}}ws=null;token='';peerId='';hostPeer='';controlAllowed=false;keyboardAllowed=false;$('screen').srcObject=null;$('controlsWrap').classList.add('hidden');$('keyboardWrap').classList.add('hidden');$('playPanel').classList.add('hidden');$('joinPanel').classList.remove('hidden');$('connectionPill').textContent='NOT CONNECTED';$('permissionPill').textContent='VIEW ONLY';$('join').disabled=false;}
+function cleanup(){document.body.classList.remove('playing');releaseKeys();releaseGamepad();if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(channel){try{channel.close()}catch{}}channel=null;if(pc){try{pc.close()}catch{}}pc=null;if(ws){try{ws.close()}catch{}}ws=null;token='';peerId='';hostPeer='';controlAllowed=false;keyboardAllowed=false;$('screen').srcObject=null;$('controlsWrap').classList.add('hidden');$('keyboardWrap').classList.add('hidden');$('playPanel').classList.add('hidden');$('joinPanel').classList.remove('hidden');$('connectionPill').textContent='NOT CONNECTED';$('permissionPill').textContent='VIEW ONLY';$('join').disabled=false;}
 function transmit(){if(!controlAllowed||!channel||channel.readyState!=='open')return;try{channel.send(JSON.stringify({type:'controller_state',...state}));}catch{}}
 function renderPermissions(){$('controlOverlay').classList.toggle('hidden',!controlAllowed&&!keyboardAllowed);const gameTab=$('gamepadTab').classList.contains('active');$('controlsWrap').classList.toggle('hidden',!controlAllowed||!gameTab);$('keyboardWrap').classList.toggle('hidden',!keyboardAllowed||gameTab);$('gamepadTab').classList.toggle('hidden',!controlAllowed);$('keyboardTab').classList.toggle('hidden',!keyboardAllowed);if(!controlAllowed&&keyboardAllowed){$('keyboardTab').classList.add('active');$('gamepadTab').classList.remove('active');$('keyboardWrap').classList.remove('hidden');}if(controlAllowed&&!keyboardAllowed){$('gamepadTab').classList.add('active');$('keyboardTab').classList.remove('active');$('controlsWrap').classList.remove('hidden');}$('permissionPill').textContent=controlAllowed&&keyboardAllowed?'INPUT ENABLED':controlAllowed?'GAMEPAD ENABLED':keyboardAllowed?'KEYBOARD ENABLED':'VIEW ONLY';$('controlHint').textContent=controlAllowed||keyboardAllowed?'Remote input is active only while the host keeps permission enabled.':'Viewing does not grant remote input. Ask the host to enable gamepad or keyboard access.';if(!controlAllowed)releaseGamepad();if(!keyboardAllowed)releaseKeys();}
 function setAllowed(v){controlAllowed=!!v;$('videoTag').textContent=controlAllowed?'Gamepad enabled':'Live PC screen';renderPermissions();}
@@ -228,6 +269,7 @@ if(navigator.getGamepads){
  setInterval(pollPhysicalGamepad,33);
 }
 
+$('videoStage').appendChild($('leave'));
 loadLayout();
 })();
 </script></body></html>
