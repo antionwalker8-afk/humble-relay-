@@ -229,12 +229,9 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4) button{pointer-events:auto;f
 #keyboardWrap .keypad{grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:4px!important;margin-top:7px!important}
 #keyboardWrap .key{min-width:0;min-height:clamp(27px,5.3vh,36px)!important;padding:3px 1px!important;border-radius:8px!important;background:rgba(49,35,65,.72)!important;border-color:#d4b8f15c!important;box-shadow:0 2px 7px #0005;font-size:10px!important}
 #keyboardWrap .key.active{background:#9b60d5!important;border-color:#ead5ff!important}
-#keyboardWrap.keyboard-compact #keypad>button:nth-child(1),
-#keyboardWrap.keyboard-compact #keypad>button:nth-child(2),
-#keyboardWrap.keyboard-compact #keypad>button:nth-child(3),
-#keyboardWrap.keyboard-compact #keypad>button:nth-child(5),
-#keyboardWrap.keyboard-compact #keypad>button:nth-child(61),
-#keyboardWrap.keyboard-compact #keypad>button:nth-child(62){display:none!important}
+#keyboardWrap.keyboard-compact #keypad{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+#keyboardWrap.keyboard-compact #keypad>button:not([data-code="Escape"]):not([data-code="Backspace"]):not([data-code="Enter"]):not([data-code="Space"]):not([data-code="ArrowUp"]):not([data-code="ArrowLeft"]):not([data-code="ArrowDown"]):not([data-code="ArrowRight"]){display:none!important}
+#keyboardWrap.keyboard-compact #keypad>button{min-height:34px!important;font-size:11px!important}
 #keyboardWrap.keyboard-compact .custom-row,
 #keyboardWrap.keyboard-compact>.hintline:last-child{display:none!important}
 #keyboardWrap .hintline{font-size:9px!important;margin:5px 2px 0!important}
