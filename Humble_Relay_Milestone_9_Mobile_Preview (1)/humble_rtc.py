@@ -411,15 +411,32 @@ class RtcEngine:
                 "rb": _vgamepad.XUSB_BUTTON.XUSB_GAMEPAD_RIGHT_SHOULDER,
                 "back": _vgamepad.XUSB_BUTTON.XUSB_GAMEPAD_BACK,
                 "start": _vgamepad.XUSB_BUTTON.XUSB_GAMEPAD_START,
+                "ls": _vgamepad.XUSB_BUTTON.XUSB_GAMEPAD_LEFT_THUMB,
+                "rs": _vgamepad.XUSB_BUTTON.XUSB_GAMEPAD_RIGHT_THUMB,
+                "dpadUp": _vgamepad.XUSB_BUTTON.XUSB_GAMEPAD_DPAD_UP,
+                "dpadDown": _vgamepad.XUSB_BUTTON.XUSB_GAMEPAD_DPAD_DOWN,
+                "dpadLeft": _vgamepad.XUSB_BUTTON.XUSB_GAMEPAD_DPAD_LEFT,
+                "dpadRight": _vgamepad.XUSB_BUTTON.XUSB_GAMEPAD_DPAD_RIGHT,
             }
             for name, button in names.items():
                 if bool(buttons.get(name, False)):
                     pad.press_button(button=button)
-            x = max(-1.0, min(1.0, float(obj.get("leftX", 0))))
-            y = max(-1.0, min(1.0, float(obj.get("leftY", 0))))
-            pad.left_joystick(x_value=int(x * 32767), y_value=int(y * 32767))
-            pad.left_trigger(value=255 if buttons.get("lt") else 0)
-            pad.right_trigger(value=255 if buttons.get("rt") else 0)
+            def axis(name):
+                try:
+                    return max(-1.0, min(1.0, float(obj.get(name, 0))))
+                except (TypeError, ValueError):
+                    return 0.0
+            pad.left_joystick(x_value=int(axis("leftX") * 32767),
+                              y_value=int(axis("leftY") * 32767))
+            pad.right_joystick(x_value=int(axis("rightX") * 32767),
+                               y_value=int(axis("rightY") * 32767))
+            def trigger(name, fallback):
+                try:
+                    return int(max(0.0, min(1.0, float(obj.get(name, 1.0 if fallback else 0.0)))) * 255)
+                except (TypeError, ValueError):
+                    return 255 if fallback else 0
+            pad.left_trigger(value=trigger("leftTrigger", buttons.get("lt")))
+            pad.right_trigger(value=trigger("rightTrigger", buttons.get("rt")))
             pad.update()
         except Exception as exc:
             self._emit(event="controller_error", peer=peer_id, message=str(exc))
@@ -511,6 +528,8 @@ class RtcEngine:
 
         @pc.on("datachannel")
         def _on_channel(channel):
+            self._channels[peer_id] = channel
+
             @channel.on("message")
             def _on_message(message):
                 if not isinstance(message, str) or len(message) > MAX_CONTROL_MESSAGE:
@@ -519,8 +538,15 @@ class RtcEngine:
                     obj = json.loads(message)
                 except ValueError:
                     return
-                if isinstance(obj, dict) and obj.get("type") == "share_stopped":
+                if not isinstance(obj, dict):
+                    return
+                kind = obj.get("type")
+                if kind == "share_stopped":
                     self._emit(event="share_stopped", peer=peer_id)
+                elif kind == "keyboard_permission":
+                    self._emit(event="keyboard_permission", allowed=bool(obj.get("allowed")))
+                elif kind == "controller_permission":
+                    self._emit(event="controller_permission", allowed=bool(obj.get("allowed")))
 
         await pc.setRemoteDescription(RTCSessionDescription(sdp=desc["sdp"], type="offer"))
         await pc.setLocalDescription(await pc.createAnswer())
@@ -539,6 +565,26 @@ class RtcEngine:
             log.exception("video receive loop failed")
         finally:
             self._emit(event="video_ended", peer=peer_id)
+
+    # ---- guest input -----------------------------------------------------
+    def _send_guest_control(self, payload: dict) -> None:
+        peer_id = self._host_peer
+        channel = self._channels.get(peer_id or "")
+        if channel is None or channel.readyState != "open":
+            return
+        try:
+            channel.send(json.dumps(payload, separators=(",", ":")))
+        except Exception as exc:
+            log.debug("guest control send failed: %s", exc)
+
+    def send_keyboard_state(self, keys: list[str]) -> None:
+        if self._host_peer:
+            safe = [k for k in keys if isinstance(k, str) and k in KEYBOARD_VK][:40]
+            self._send_guest_control({"type": "keyboard_state", "keys": safe})
+
+    def send_controller_state(self, state: dict) -> None:
+        if self._host_peer and isinstance(state, dict):
+            self._send_guest_control({"type": "controller_state", **state})
 
     # ---- both sides ------------------------------------------------------
     async def handle_signal(self, peer_id: str, data: dict) -> None:
@@ -642,6 +688,12 @@ class RtcRunner:
 
     def set_host(self, peer_id: str):
         self._loop.call_soon_threadsafe(self.engine.set_host, peer_id)
+
+    def send_keyboard_state(self, keys):
+        self._loop.call_soon_threadsafe(self.engine.send_keyboard_state, list(keys))
+
+    def send_controller_state(self, state):
+        self._loop.call_soon_threadsafe(self.engine.send_controller_state, dict(state))
 
     def shutdown(self):
         try:
