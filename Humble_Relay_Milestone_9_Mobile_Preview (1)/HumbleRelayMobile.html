@@ -445,6 +445,10 @@ try{const saved=JSON.parse(localStorage.getItem('humbleRelayCustomKeys')||'[]');
 // Build a virtual analog-style stick that presses four user-assigned keyboard keys.
 const keyStickDirections=['up','left','down','right'];
 let customStickMap=null,customStickPointer=null;
+// Keep the created directional stick outside the keyboard tab so hiding that tab never hides the stick.
+const floatingCustomStickHost=$('customKeyStickHost');
+$('controlOverlay').appendChild(floatingCustomStickHost);
+floatingCustomStickHost.classList.add('custom-key-stick-floating');
 const customStickHeld=new Set();
 function saveCustomStickMap(){
  try{localStorage.setItem('humbleRelayCustomStick',JSON.stringify(customStickMap));}catch{}
@@ -658,5 +662,30 @@ body.playing #controlsWrap>.gamepad-shoulder-row{visibility:visible!important;op
  body.playing #controlsWrap>.gamepad-shoulder-row button{top:40%!important;min-height:38px!important}
  body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(2),
  body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){top:calc(40% + 46px)!important}
+}
+</style>
+
+
+<style>
+/* The custom keyboard stick lives independently of the keyboard tab and can be moved in Edit layout. */
+#controlOverlay>#customKeyStickHost.custom-key-stick-floating{
+ position:absolute!important;z-index:16!important;left:clamp(8px,3vw,28px)!important;
+ bottom:calc(env(safe-area-inset-bottom) + clamp(154px,37vw,190px))!important;
+ width:auto!important;min-width:0!important;min-height:0!important;
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ padding:0!important;margin:0!important;pointer-events:none!important;
+}
+#controlOverlay>#customKeyStickHost.custom-key-stick-floating:empty{display:none!important}
+#controlOverlay>#customKeyStickHost.custom-key-stick-floating .custom-key-stick{
+ width:clamp(90px,25vw,116px)!important;height:clamp(90px,25vw,116px)!important;
+ pointer-events:auto!important;touch-action:none!important;cursor:grab;
+}
+#controlOverlay>#customKeyStickHost.custom-key-stick-floating .custom-key-stick:active{cursor:grabbing}
+body.playing.edit-mode #controlOverlay>#customKeyStickHost.custom-key-stick-floating .custom-key-stick{
+ outline:2px dashed #ead0ff;box-shadow:0 0 0 5px #a855ff44, inset 0 0 18px #0008;
+}
+@media(orientation:landscape) and (max-height:520px){
+ #controlOverlay>#customKeyStickHost.custom-key-stick-floating{left:clamp(92px,17vw,150px)!important;bottom:calc(env(safe-area-inset-bottom) + 12px)!important}
+ #controlOverlay>#customKeyStickHost.custom-key-stick-floating .custom-key-stick{width:78px!important;height:78px!important}
 }
 </style>
