@@ -94,6 +94,11 @@ button{border:1px solid transparent;border-radius:12px;background:linear-gradien
 @media(max-width:430px){.video-wrap{height:calc(100svh - 116px);min-height:340px}.overlay-shell #controlsWrap>.controls{left:7px;right:7px;bottom:10px}.overlay-shell .stick{width:clamp(94px,27vw,120px);height:clamp(94px,27vw,120px)}.overlay-shell #controlsWrap>.smallrow:first-of-type{left:7px;right:7px}.overlay-shell>.toolbar{top:48px;right:7px}}
 @media(orientation:landscape) and (max-height:520px){.video-wrap{height:calc(100svh - 75px);min-height:220px}.overlay-shell #controlsWrap>.controls{bottom:7px}.overlay-shell .stick{width:82px;height:82px}.overlay-shell .nub{width:34px;height:34px;left:calc(50% - 17px);top:calc(50% - 17px)}.overlay-shell #controlsWrap>.smallrow:last-of-type{bottom:96px}.overlay-shell #keyboardWrap:not(.hidden){max-height:78%}}
 
+
+/* Expanded keyboard and physical gamepad status */
+.overlay-shell #keyboardWrap .keypad{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.overlay-shell #keyboardWrap .key{min-height:31px;font-size:10px;padding:4px 1px;touch-action:manipulation}
+#physicalPadStatus{font-size:10px;color:#d1b9e8;margin:8px 2px 0;text-align:center}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>Humble Relay</h1><p>Play together, wherever you are.</p></div></div><span class="pill" id="connectionPill">NOT CONNECTED</span></header>
@@ -122,10 +127,19 @@ button{border:1px solid transparent;border-radius:12px;background:linear-gradien
 <div class="panel-head"><div><h2>Keyboard controls</h2><p class="eyebrow">Tap keys or use a connected keyboard</p></div><span class="pill">ACTIVE</span></div>
 <input id="keyboardCapture" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tap here, then type" aria-label="Remote keyboard capture">
 <div class="keypad" id="keypad">
-<button class="key draggable" data-code="Escape">ESC</button><button class="key" data-code="Tab">TAB</button><button class="key" data-code="Enter">ENTER</button><button class="key" data-code="Space">SPACE</button><button class="key" data-code="Backspace">BACK</button><button class="key" data-code="Delete">DEL</button>
-<button class="key" data-code="KeyW">W</button><button class="key" data-code="KeyA">A</button><button class="key" data-code="KeyS">S</button><button class="key" data-code="KeyD">D</button><button class="key" data-code="ArrowUp">↑</button><button class="key" data-code="ArrowDown">↓</button>
-<button class="key" data-code="ArrowLeft">←</button><button class="key" data-code="ArrowRight">→</button><button class="key" data-code="ShiftLeft">SHIFT</button><button class="key" data-code="ControlLeft">CTRL</button><button class="key" data-code="AltLeft">ALT</button><button class="key" data-code="KeyE">E</button>
+<button class="key" data-code="Escape">ESC</button><button class="key" data-code="Tab">TAB</button><button class="key" data-code="Backquote">~</button><button class="key" data-code="Backspace">BACK</button><button class="key" data-code="Delete">DEL</button><button class="key" data-code="Enter">ENTER</button>
+<button class="key" data-code="Digit1">1</button><button class="key" data-code="Digit2">2</button><button class="key" data-code="Digit3">3</button><button class="key" data-code="Digit4">4</button><button class="key" data-code="Digit5">5</button><button class="key" data-code="Digit6">6</button>
+<button class="key" data-code="Digit7">7</button><button class="key" data-code="Digit8">8</button><button class="key" data-code="Digit9">9</button><button class="key" data-code="Digit0">0</button><button class="key" data-code="Minus">-</button><button class="key" data-code="Equal">=</button>
+<button class="key" data-code="KeyQ">Q</button><button class="key" data-code="KeyW">W</button><button class="key" data-code="KeyE">E</button><button class="key" data-code="KeyR">R</button><button class="key" data-code="KeyT">T</button><button class="key" data-code="KeyY">Y</button>
+<button class="key" data-code="KeyU">U</button><button class="key" data-code="KeyI">I</button><button class="key" data-code="KeyO">O</button><button class="key" data-code="KeyP">P</button><button class="key" data-code="BracketLeft">[</button><button class="key" data-code="BracketRight">]</button>
+<button class="key" data-code="KeyA">A</button><button class="key" data-code="KeyS">S</button><button class="key" data-code="KeyD">D</button><button class="key" data-code="KeyF">F</button><button class="key" data-code="KeyG">G</button><button class="key" data-code="KeyH">H</button>
+<button class="key" data-code="KeyJ">J</button><button class="key" data-code="KeyK">K</button><button class="key" data-code="KeyL">L</button><button class="key" data-code="Semicolon">;</button><button class="key" data-code="Quote">'</button><button class="key" data-code="Backslash">\\</button>
+<button class="key" data-code="ShiftLeft">SHIFT</button><button class="key" data-code="KeyZ">Z</button><button class="key" data-code="KeyX">X</button><button class="key" data-code="KeyC">C</button><button class="key" data-code="KeyV">V</button><button class="key" data-code="KeyB">B</button>
+<button class="key" data-code="KeyN">N</button><button class="key" data-code="KeyM">M</button><button class="key" data-code="Comma">,</button><button class="key" data-code="Period">.</button><button class="key" data-code="Slash">/</button><button class="key" data-code="ShiftRight">SHIFT</button>
+<button class="key" data-code="ControlLeft">CTRL</button><button class="key" data-code="AltLeft">ALT</button><button class="key" data-code="MetaLeft">WIN</button><button class="key" data-code="Space" style="grid-column:span 2">SPACE</button><button class="key" data-code="ArrowUp">↑</button>
+<button class="key" data-code="ArrowLeft">←</button><button class="key" data-code="ArrowDown">↓</button><button class="key" data-code="ArrowRight">→</button><button class="key" data-code="Home">HOME</button><button class="key" data-code="End">END</button>
 </div>
+<p class="hintline" id="physicalPadStatus">Bluetooth controller: connect it in your phone's Bluetooth settings, then press any button.</p>
 <div class="custom-row"><input id="customKey" maxlength="1" placeholder="Add letter/number"><button class="secondary" id="addKey">Add key</button></div>
 <p class="hintline">Custom keys are saved on this device. Host approval is required before any key is sent.</p>
 </div>
@@ -138,7 +152,7 @@ button{border:1px solid transparent;border-radius:12px;background:linear-gradien
 <script>
 (()=>{
 const $=id=>document.getElementById(id);let ws=null,token='',peerId='',hostPeer='',pc=null,channel=null,heartbeat=null,controlAllowed=false,keyboardAllowed=false,editing=false;
-const state={buttons:{},leftX:0,leftY:0,leftTrigger:0,rightTrigger:0},heldKeys=new Set();
+const state={buttons:{},leftX:0,leftY:0,rightX:0,rightY:0,leftTrigger:0,rightTrigger:0},heldKeys=new Set();
 const keyButtons=()=>Array.from(document.querySelectorAll('#keypad [data-code]'));
 function status(t){$('status').textContent=t;$('playStatus').textContent=t}
 function send(o){if(ws&&ws.readyState===WebSocket.OPEN&&token)ws.send(JSON.stringify({...o,token}));}
@@ -183,6 +197,37 @@ $('keyboardTab').addEventListener('click',()=>selectControlTab('keyboard'));
 $('overlayToggle').addEventListener('click',()=>{const collapsed=$('controlOverlay').classList.toggle('collapsed');$('overlayToggle').textContent=collapsed?'Show controls':'Hide controls';});
 $('screenFullscreen').addEventListener('click',async()=>{const stage=$('videoStage');try{if(!document.fullscreenElement){await (stage.requestFullscreen?stage.requestFullscreen():$('screen').requestFullscreen());$('screenFullscreen').textContent='⤢ Exit fullscreen';}else{await document.exitFullscreen();$('screenFullscreen').textContent='⛶ Fullscreen';}}catch{$('playStatus').textContent='Fullscreen is not available in this browser.';}});
 document.addEventListener('fullscreenchange',()=>{$('screenFullscreen').textContent=document.fullscreenElement?'⤢ Exit fullscreen':'⛶ Fullscreen';});
+
+/* Read paired Bluetooth gamepads through the browser Gamepad API and normalize to Xbox-style controls. */
+let physicalPadIndex=null,lastPadSignature='';
+function normalizeAxis(v){return Math.abs(v)<0.12?0:Math.max(-1,Math.min(1,v));}
+function pollPhysicalGamepad(){
+ if(!navigator.getGamepads)return;
+ const pads=Array.from(navigator.getGamepads()).filter(Boolean);
+ let pad=physicalPadIndex===null?null:pads.find(p=>p.index===physicalPadIndex);
+ if(!pad)pad=pads.find(p=>p.connected);
+ if(!pad){physicalPadIndex=null;if(lastPadSignature){lastPadSignature='';$('physicalPadStatus').textContent='No controller detected. Pair a PS5, Xbox, or Nintendo controller in Bluetooth settings, then press a button.';}return;}
+ physicalPadIndex=pad.index;
+ const label=(pad.id||'Bluetooth controller').toLowerCase();
+ const kind=label.includes('054c')||label.includes('dualshock')||label.includes('dualsense')?'PlayStation':label.includes('057e')||label.includes('nintendo')||label.includes('switch')?'Nintendo':label.includes('xbox')||label.includes('045e')?'Xbox':'Bluetooth';
+ const sig=pad.index+':'+kind;
+ if(sig!==lastPadSignature){lastPadSignature=sig;$('physicalPadStatus').textContent=kind+' controller detected · mapped to Xbox-style controls';}
+ if(!controlAllowed)return;
+ const b=pad.buttons||[],axes=pad.axes||[];
+ const down=i=>!!(b[i]&&b[i].pressed);
+ const value=i=>b[i]?Math.max(0,Math.min(1,b[i].value||0)):0;
+ state.buttons={a:down(0),b:down(1),x:down(2),y:down(3),lb:down(4),rb:down(5),back:down(8),start:down(9),ls:down(10),rs:down(11),dpadUp:down(12),dpadDown:down(13),dpadLeft:down(14),dpadRight:down(15)};
+ state.leftX=normalizeAxis(axes[0]||0);state.leftY=normalizeAxis(axes[1]||0);
+ state.rightX=normalizeAxis(axes[2]||0);state.rightY=normalizeAxis(axes[3]||0);
+ state.leftTrigger=value(6);state.rightTrigger=value(7);
+ transmit();
+}
+if(navigator.getGamepads){
+ window.addEventListener('gamepadconnected',e=>{physicalPadIndex=e.gamepad.index;pollPhysicalGamepad();});
+ window.addEventListener('gamepaddisconnected',e=>{if(physicalPadIndex===e.gamepad.index){physicalPadIndex=null;releaseGamepad();lastPadSignature='';$('physicalPadStatus').textContent='Controller disconnected.';}});
+ setInterval(pollPhysicalGamepad,33);
+}
+
 loadLayout();
 })();
 </script></body></html>
