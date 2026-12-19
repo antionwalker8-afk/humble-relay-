@@ -1,0 +1,6 @@
+PyQt6>=6.6
+websocket-client>=1.8
+aiortc>=1.9,<2
+numpy>=1.26
+pygame>=2.5
+pyinstaller>=6.10
