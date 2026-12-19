@@ -218,6 +218,38 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4){position:absolute;z-index:11
 body.playing #controlsWrap>.smallrow:nth-of-type(4) button{pointer-events:auto;flex:0 1 76px;min-height:34px;padding:6px 10px!important;background:#241632f2!important;border:1px solid #b58bd8!important;color:#f6eaff!important}
 @media(max-width:600px){body.playing #controlsWrap>.smallrow:nth-of-type(3){left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 10px);width:auto;transform:none;gap:5px}body.playing #controlsWrap>.smallrow:nth-of-type(3) button{min-height:44px;padding:8px 3px!important;font-size:11px!important}body.playing #controlsWrap>.smallrow:nth-of-type(4){bottom:calc(env(safe-area-inset-bottom) + 62px);left:8px;right:8px}}
 @media(orientation:landscape) and (max-height:520px){body.playing #controlsWrap>.smallrow:nth-of-type(3){bottom:calc(env(safe-area-inset-bottom) + 8px);left:8px;right:8px;width:auto;transform:none;max-width:none;gap:6px}body.playing #controlsWrap>.smallrow:nth-of-type(3) button{min-height:34px;font-size:10px!important;padding:5px 3px!important}body.playing #controlsWrap>.smallrow:nth-of-type(4){bottom:calc(env(safe-area-inset-bottom) + 48px)}}
+
+/* Compact StarDesk-style keyboard HUD: transparent floating panel, essentials first. */
+#keyboardWrap:not(.hidden){border:1px solid #ffffff38!important;border-radius:16px!important;background:rgba(13,9,21,.76)!important;backdrop-filter:blur(18px) saturate(125%)!important;box-shadow:0 10px 30px #0009!important}
+#keyboardWrap .panel-head{margin:0 0 6px!important}
+#keyboardWrap .panel-head h2{font-size:12px!important}
+#keyboardWrap .panel-head .eyebrow{font-size:9px!important}
+#keyboardMore{display:block;width:100%;margin:5px 0 7px;padding:6px 9px;border:1px solid #ffffff36;background:#ffffff12;font-size:10px}
+#keyboardWrap #keyboardCapture{padding:6px 9px!important;min-height:30px;border-radius:9px;background:#ffffff0c;border-color:#ffffff26;font-size:10px}
+#keyboardWrap .keypad{grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:4px!important;margin-top:7px!important}
+#keyboardWrap .key{min-width:0;min-height:clamp(27px,5.3vh,36px)!important;padding:3px 1px!important;border-radius:8px!important;background:rgba(49,35,65,.72)!important;border-color:#d4b8f15c!important;box-shadow:0 2px 7px #0005;font-size:10px!important}
+#keyboardWrap .key.active{background:#9b60d5!important;border-color:#ead5ff!important}
+#keyboardWrap.keyboard-compact #keypad>button:nth-child(1),
+#keyboardWrap.keyboard-compact #keypad>button:nth-child(2),
+#keyboardWrap.keyboard-compact #keypad>button:nth-child(3),
+#keyboardWrap.keyboard-compact #keypad>button:nth-child(5),
+#keyboardWrap.keyboard-compact #keypad>button:nth-child(61),
+#keyboardWrap.keyboard-compact #keypad>button:nth-child(62){display:none!important}
+#keyboardWrap.keyboard-compact .custom-row,
+#keyboardWrap.keyboard-compact>.hintline:last-child{display:none!important}
+#keyboardWrap .hintline{font-size:9px!important;margin:5px 2px 0!important}
+#keyboardWrap .custom-row{gap:5px!important}
+#keyboardWrap .custom-row input,#keyboardWrap .custom-row button{padding:6px!important;font-size:10px!important}
+@media(max-width:600px){
+ body.playing #keyboardWrap:not(.hidden){left:7px!important;right:7px!important;bottom:calc(env(safe-area-inset-bottom) + 7px)!important;top:auto!important;max-height:min(54dvh,430px)!important;padding:9px!important;overflow-y:auto!important}
+ #keyboardWrap .keypad{gap:3px!important}
+ #keyboardWrap .key{min-height:clamp(25px,4.8vh,32px)!important;font-size:9px!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body.playing #keyboardWrap:not(.hidden){max-height:78dvh!important;left:10%!important;right:10%!important}
+ #keyboardWrap .key{min-height:25px!important}
+}
+
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>Humble Relay</h1><p>Play together, wherever you are.</p></div></div><span class="pill" id="connectionPill">NOT CONNECTED</span></header>
@@ -254,6 +286,7 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4) button{pointer-events:auto;f
 </div>
 <div id="keyboardWrap" class="hidden">
 <div class="panel-head"><div><h2>Keyboard controls</h2><p class="eyebrow">Tap keys or use a connected keyboard</p></div><span class="pill">ACTIVE</span></div>
+<button type="button" class="secondary" id="keyboardMore" aria-expanded="false">More keys +</button>
 <input id="keyboardCapture" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tap here, then type" aria-label="Remote keyboard capture">
 <div class="keypad" id="keypad">
 <button class="key" data-code="Escape">ESC</button><button class="key" data-code="Tab">TAB</button><button class="key" data-code="Backquote">~</button><button class="key" data-code="Backspace">BACK</button><button class="key" data-code="Delete">DEL</button><button class="key" data-code="Enter">ENTER</button>
@@ -327,6 +360,12 @@ $('controlSize').addEventListener('input',()=>document.documentElement.style.set
 function selectControlTab(which){const game=which==='gamepad';$('gamepadTab').classList.toggle('active',game);$('keyboardTab').classList.toggle('active',!game);$('controlsWrap').classList.toggle('hidden',!game||!controlAllowed);$('keyboardWrap').classList.toggle('hidden',game||!keyboardAllowed);}
 $('gamepadTab').addEventListener('click',()=>selectControlTab('gamepad'));
 $('keyboardTab').addEventListener('click',()=>selectControlTab('keyboard'));
+$('keyboardWrap').classList.add('keyboard-compact');
+$('keyboardMore').addEventListener('click',()=>{
+ const compact=$('keyboardWrap').classList.toggle('keyboard-compact');
+ $('keyboardMore').textContent=compact?'More keys +':'Fewer keys −';
+ $('keyboardMore').setAttribute('aria-expanded',String(!compact));
+});
 $('overlayToggle').addEventListener('click',()=>{const collapsed=$('controlOverlay').classList.toggle('collapsed');$('overlayToggle').textContent=collapsed?'Show controls':'Hide controls';});
 $('screenFullscreen').addEventListener('click',async()=>{const stage=$('videoStage');try{if(!document.fullscreenElement){await (stage.requestFullscreen?stage.requestFullscreen():$('screen').requestFullscreen());$('screenFullscreen').textContent='⤢ Exit fullscreen';}else{await document.exitFullscreen();$('screenFullscreen').textContent='⛶ Fullscreen';}}catch{$('playStatus').textContent='Fullscreen is not available in this browser.';}});
 document.addEventListener('fullscreenchange',()=>{$('screenFullscreen').textContent=document.fullscreenElement?'⤢ Exit fullscreen':'⛶ Fullscreen';});
