@@ -297,8 +297,8 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4) button{pointer-events:auto;f
 <div class="controls" id="gamepad">
 <div class="cluster"><div class="stick draggable" id="stick"><div class="nub" id="nub"></div></div></div>
 <div class="cluster"><button class="btn draggable" data-b="y">Y</button><button class="btn draggable" data-b="x">X</button><button class="btn draggable" data-b="b">B</button><button class="btn draggable" data-b="a">A</button></div></div>
-<div class="smallrow"><button class="secondary draggable" data-b="back">BACK</button><button class="secondary draggable" data-b="start">START</button></div>
-<div class="smallrow"><button class="secondary draggable" data-b="lb">LB</button><button class="secondary draggable" data-b="lt">LT</button><button class="secondary draggable" data-b="rt">RT</button><button class="secondary draggable" data-b="rb">RB</button></div>
+<div class="smallrow gamepad-menu-row"><button class="secondary draggable" data-b="back">BACK</button><button class="secondary draggable" data-b="start">START</button></div>
+<div class="smallrow gamepad-shoulder-row"><button class="secondary draggable" data-b="lb">LB</button><button class="secondary draggable" data-b="lt">LT</button><button class="secondary draggable" data-b="rt">RT</button><button class="secondary draggable" data-b="rb">RB</button></div>
 </div>
 <div id="keyboardWrap" class="hidden">
 <div class="panel-head"><div><h2>Keyboard controls</h2><p class="eyebrow">Tap keys or use a connected keyboard</p></div><span class="pill">ACTIVE</span></div>
@@ -483,4 +483,44 @@ loadLayout();
 #keyboardWrap .custom-keypad .key{flex:0 0 auto!important;width:auto!important;min-width:38px!important;min-height:34px!important;padding:6px 10px!important;font-size:11px!important;border-radius:9px!important}
 #keyboardWrap .custom-row{display:flex!important}
 #keyboardWrap .key-stick-builder{margin-top:10px!important}
+
+/* Responsive mobile gamepad: all controls stay inside the visible viewport. */
+body.playing #controlOverlay{overflow:hidden!important;overscroll-behavior:none!important}
+body.playing #controlsWrap:not(.hidden){position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+body.playing #controlsWrap>.panel-head{display:none!important}
+body.playing #controlsWrap>.controls{position:absolute;left:clamp(8px,3vw,24px);right:clamp(8px,3vw,24px);bottom:calc(env(safe-area-inset-bottom) + clamp(10px,2.5vh,24px));display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px;margin:0;pointer-events:none}
+body.playing #controlsWrap>.controls>.cluster{pointer-events:auto;min-width:0}
+body.playing #controlsWrap>.controls>.cluster:first-child{justify-content:flex-start}
+body.playing #controlsWrap>.controls>.cluster:nth-child(2){display:grid;grid-template-columns:repeat(2,clamp(42px,12vw,62px));grid-template-rows:repeat(2,clamp(42px,12vw,62px));justify-content:end;gap:clamp(5px,1.5vw,10px)}
+body.playing #controlsWrap .stick{width:clamp(104px,29vw,154px);height:clamp(104px,29vw,154px);flex:none}
+body.playing #controlsWrap .nub{width:40%;height:40%;left:30%;top:30%}
+body.playing #controlsWrap .btn{width:clamp(42px,12vw,62px);height:clamp(42px,12vw,62px);font-size:clamp(13px,3vw,17px)}
+body.playing #controlsWrap>.gamepad-shoulder-row{position:absolute;top:calc(env(safe-area-inset-top) + 54px);left:clamp(8px,3vw,24px);right:clamp(8px,3vw,24px);display:flex;justify-content:space-between;gap:8px;margin:0;pointer-events:none}
+body.playing #controlsWrap>.gamepad-menu-row{position:absolute;top:calc(env(safe-area-inset-top) + 98px);left:50%;transform:translateX(-50%);display:flex;justify-content:center;gap:10px;margin:0;pointer-events:none}
+body.playing #controlsWrap>.smallrow button{min-width:clamp(43px,12vw,64px);min-height:34px;padding:7px 11px;font-size:clamp(9px,2.4vw,12px);border-radius:11px;pointer-events:auto;white-space:nowrap;box-shadow:0 3px 12px #0007}
+body.playing #controlsWrap>.gamepad-shoulder-row button{background:rgba(31,20,47,.78);border-color:#d8b8f18a;backdrop-filter:blur(9px)}
+body.playing #controlsWrap>.gamepad-menu-row button{min-width:64px;background:rgba(24,16,36,.78);border-color:#d8b8f18a;backdrop-filter:blur(9px)}
+@media(max-width:600px){
+ body.playing #controlsWrap>.controls{left:7px;right:7px;bottom:calc(env(safe-area-inset-bottom) + 14px)}
+ body.playing #controlsWrap .stick{width:clamp(92px,27vw,128px);height:clamp(92px,27vw,128px)}
+ body.playing #controlsWrap>.controls>.cluster:nth-child(2){grid-template-columns:repeat(2,clamp(39px,11vw,50px));grid-template-rows:repeat(2,clamp(39px,11vw,50px));gap:6px}
+ body.playing #controlsWrap .btn{width:clamp(39px,11vw,50px);height:clamp(39px,11vw,50px)}
+ body.playing #controlsWrap>.gamepad-shoulder-row{top:calc(env(safe-area-inset-top) + 48px)}
+ body.playing #controlsWrap>.gamepad-menu-row{top:calc(env(safe-area-inset-top) + 91px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.playing #controlsWrap>.controls{left:clamp(8px,4vw,42px);right:clamp(8px,4vw,42px);bottom:calc(env(safe-area-inset-bottom) + 5px)}
+ body.playing #controlsWrap .stick{width:clamp(72px,17vh,100px);height:clamp(72px,17vh,100px)}
+ body.playing #controlsWrap>.controls>.cluster:nth-child(2){grid-template-columns:repeat(2,34px);grid-template-rows:repeat(2,34px);gap:4px}
+ body.playing #controlsWrap .btn{width:34px;height:34px}
+ body.playing #controlsWrap>.gamepad-shoulder-row{top:calc(env(safe-area-inset-top) + 38px)}
+ body.playing #controlsWrap>.gamepad-menu-row{top:calc(env(safe-area-inset-top) + 76px)}
+ body.playing #controlsWrap>.smallrow button{min-height:29px;padding:5px 8px;font-size:9px}
+}
+@media(max-width:360px) and (orientation:portrait){
+ body.playing #controlsWrap>.gamepad-shoulder-row{left:5px;right:5px;gap:4px}
+ body.playing #controlsWrap>.smallrow button{min-width:38px;padding:5px 7px}
+ body.playing #controlsWrap>.gamepad-menu-row{top:calc(env(safe-area-inset-top) + 87px)}
+ body.playing #controlsWrap>.controls{bottom:calc(env(safe-area-inset-bottom) + 8px)}
+}
 </style>
