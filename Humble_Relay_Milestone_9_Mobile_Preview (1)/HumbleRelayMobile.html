@@ -52,6 +52,48 @@ button{border:1px solid transparent;border-radius:12px;background:linear-gradien
 @media(max-width:430px){body{padding-left:8px;padding-right:8px}main{padding-top:10px}.top{margin-bottom:10px}.brand h1{font-size:19px}.panel{padding:11px;border-radius:15px}.video-wrap{height:calc(100svh - 132px);min-height:420px}.overlay-shell{padding-left:7px;padding-right:7px}.overlay-shell .controls{grid-template-columns:1fr 1fr}.overlay-shell .cluster{gap:5px}}
 @media(orientation:landscape) and (max-height:520px){.video-wrap{height:calc(100svh - 85px);min-height:250px}.overlay-shell{max-height:88%;padding-top:32px}.overlay-shell .stick{width:82px;height:82px}.overlay-shell .btn{width:38px;height:38px}}
 @media(min-width:700px){body{padding-left:22px;padding-right:22px}.controls{max-width:700px;margin:18px auto}.stick{width:calc(140px * var(--control-scale,1));height:calc(140px * var(--control-scale,1))}.nub{left:44px;top:44px}.btn{width:calc(60px * var(--control-scale,1));height:calc(60px * var(--control-scale,1))}.panel{padding:19px}}
+
+/* StarDesk-inspired touch HUD: keep the streamed game visible and controls on the edges. */
+#playPanel{padding:8px;background:#0b0712;border-color:#4b3265}
+#playPanel>.panel-head{padding:2px 4px 6px;margin-bottom:6px}
+.video-wrap{height:calc(100svh - 132px);min-height:360px;max-height:none;border-radius:14px;border:1px solid #39264d;background:#030207}
+.overlay-shell{inset:0;left:0;right:0;bottom:0;max-height:none;height:100%;padding:0;overflow:visible;background:transparent;pointer-events:none}
+.overlay-shell>*{pointer-events:auto}
+.overlay-tabs{position:absolute;z-index:7;top:9px;left:50%;transform:translateX(-50%);width:min(230px,58%);margin:0;padding:4px;gap:4px;border:1px solid #ffffff26;border-radius:999px;background:#100a19b8;backdrop-filter:blur(14px);box-shadow:0 5px 18px #0005}
+.overlay-tabs button{padding:7px 9px;border:0;border-radius:999px;background:transparent;font-size:11px}
+.overlay-tabs button.active{background:#8750bd}
+.overlay-shell #controlsWrap:not(.hidden){display:block}
+.overlay-shell #controlsWrap>.panel-head{display:none}
+.overlay-shell #controlsWrap>.controls{position:absolute;left:10px;right:10px;bottom:13px;display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:8px;margin:0;pointer-events:none}
+.overlay-shell #controlsWrap>.controls>.cluster{pointer-events:auto}
+.overlay-shell #controlsWrap>.controls>.cluster:first-child{justify-content:flex-start}
+.overlay-shell #controlsWrap>.controls>.cluster:nth-child(2){display:grid;grid-template-columns:repeat(2,clamp(40px,11vw,52px));grid-template-rows:repeat(2,clamp(40px,11vw,52px));justify-content:end;gap:7px}
+.overlay-shell .stick{width:clamp(100px,28vw,136px);height:clamp(100px,28vw,136px);background:#17132185;border:2px solid #d8c4ed9c;box-shadow:0 5px 22px #0005;backdrop-filter:blur(3px)}
+.overlay-shell .nub{width:43px;height:43px;left:calc(50% - 21.5px);top:calc(50% - 21.5px);background:linear-gradient(145deg,#eee3ffed,#9c72c9ed);border:1px solid #fff8;box-shadow:0 3px 14px #0008}
+.overlay-shell .btn{width:clamp(40px,11vw,52px);height:clamp(40px,11vw,52px);padding:0;background:#251b36b8;border:1px solid #e1c9ffb0;backdrop-filter:blur(8px);box-shadow:0 4px 15px #0007;font-size:13px}
+.overlay-shell .btn[data-b="a"]{background:#287e61b8}
+.overlay-shell .btn[data-b="b"]{background:#a43e55b8}
+.overlay-shell .btn[data-b="x"]{background:#326caeb8}
+.overlay-shell .btn[data-b="y"]{background:#9b7b35b8}
+.overlay-shell #controlsWrap>.smallrow:first-of-type{position:absolute;top:54px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+.overlay-shell #controlsWrap>.smallrow:first-of-type button{pointer-events:auto;background:#171020a8;border-color:#cdb0e88c;backdrop-filter:blur(8px);padding:7px 10px;font-size:10px}
+.overlay-shell #controlsWrap>.smallrow:last-of-type{position:absolute;left:10px;bottom:calc(clamp(100px,28vw,136px) + 25px);margin:0;pointer-events:none}
+.overlay-shell #controlsWrap>.smallrow:last-of-type button{pointer-events:auto;background:#171020a8;border-color:#cdb0e88c;backdrop-filter:blur(8px);padding:6px 9px;font-size:10px}
+.overlay-shell #keyboardWrap:not(.hidden){position:absolute;left:8px;right:8px;bottom:8px;max-height:68%;overflow:auto;padding:12px;border:1px solid #ffffff32;border-radius:16px;background:#100a19d9;backdrop-filter:blur(16px);box-shadow:0 8px 28px #0009}
+.overlay-shell #keyboardWrap>.panel-head{margin-bottom:8px!important}
+.overlay-shell #keyboardWrap .keypad{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.overlay-shell #keyboardWrap .key{min-height:34px;background:#251b34e8;border-color:#8f6bae}
+.overlay-shell #keyboardWrap .custom-row{margin-top:7px}
+.overlay-shell>.toolbar{position:absolute;top:52px;right:9px;display:flex;gap:4px;max-width:46%;justify-content:flex-end}
+.overlay-shell>.toolbar button{padding:6px 8px;font-size:9px;background:#100a19b8;border-color:#ffffff32;backdrop-filter:blur(10px)}
+.overlay-shell>.toolbar label{display:none!important}
+#controlHint{display:none}
+#overlayToggle,#screenFullscreen{background:#100a19b8;border-color:#ffffff32;backdrop-filter:blur(12px);font-size:10px;padding:7px 9px}
+#overlayToggle{position:absolute;top:9px;left:9px}
+#screenFullscreen{position:absolute;top:9px;right:9px}
+@media(max-width:430px){.video-wrap{height:calc(100svh - 116px);min-height:340px}.overlay-shell #controlsWrap>.controls{left:7px;right:7px;bottom:10px}.overlay-shell .stick{width:clamp(94px,27vw,120px);height:clamp(94px,27vw,120px)}.overlay-shell #controlsWrap>.smallrow:first-of-type{left:7px;right:7px}.overlay-shell>.toolbar{top:48px;right:7px}}
+@media(orientation:landscape) and (max-height:520px){.video-wrap{height:calc(100svh - 75px);min-height:220px}.overlay-shell #controlsWrap>.controls{bottom:7px}.overlay-shell .stick{width:82px;height:82px}.overlay-shell .nub{width:34px;height:34px;left:calc(50% - 17px);top:calc(50% - 17px)}.overlay-shell #controlsWrap>.smallrow:last-of-type{bottom:96px}.overlay-shell #keyboardWrap:not(.hidden){max-height:78%}}
+
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>Humble Relay</h1><p>Play together, wherever you are.</p></div></div><span class="pill" id="connectionPill">NOT CONNECTED</span></header>
