@@ -360,7 +360,7 @@ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){right:calc(
 <video id="screen" autoplay playsinline muted></video><span class="video-tag" id="videoTag">Waiting for host…</span>
 <div class="overlay-tools"><button id="overlayToggle" type="button">Hide controls</button><button id="screenFullscreen" type="button">⛶ Fullscreen</button></div>
 <div class="overlay-shell" id="controlOverlay">
-<div class="overlay-tabs"><button id="gamepadTab" class="active" type="button">🎮 Gamepad</button><button id="keyboardTab" type="button">⌨ Keyboard</button></div>
+<div class="overlay-tabs"><button id="gamepadTab" class="active" type="button">🎮 Gamepad</button><button id="keyboardTab" type="button">⌨ Keyboard</button><button id="showKeyboardTab" class="hidden" type="button" aria-label="Show keyboard tab">＋ Keyboard</button></div>
 <div id="controlsWrap" class="hidden">
 <div class="panel-head"><div><h2>Gamepad controls</h2><p class="eyebrow">Host-approved touch input</p></div><span class="pill">ACTIVE</span></div>
 <div class="controls" id="gamepad">
@@ -370,7 +370,7 @@ body.playing #controlsWrap>.gamepad-shoulder-row button:nth-child(4){right:calc(
 <div class="smallrow gamepad-shoulder-row"><button class="secondary draggable" data-b="lb">LB</button><button class="secondary draggable" data-b="lt">LT</button><button class="secondary draggable" data-b="rt">RT</button><button class="secondary draggable" data-b="rb">RB</button></div>
 </div>
 <div id="keyboardWrap" class="hidden">
-<div class="panel-head"><div><h2>Keyboard controls</h2><p class="eyebrow">Tap keys or use a connected keyboard</p></div><span class="pill">ACTIVE</span></div>
+<div class="panel-head"><div><h2>Keyboard controls</h2><p class="eyebrow">Tap keys or use a connected keyboard</p></div><button type="button" class="secondary" id="hideKeyboardTab" style="padding:6px 9px;font-size:10px">Hide tab</button></div>
 <p class="hintline">No full keyboard is shown. Add only the buttons you want below.</p>
 <div class="keypad custom-keypad" id="keypad"></div>
 <div class="key-finder">
@@ -541,6 +541,8 @@ $('controlSize').addEventListener('input',()=>document.documentElement.style.set
 function selectControlTab(which){const game=which==='gamepad';$('gamepadTab').classList.toggle('active',game);$('keyboardTab').classList.toggle('active',!game);$('controlsWrap').classList.toggle('hidden',!game||!controlAllowed);$('keyboardWrap').classList.toggle('hidden',game||!keyboardAllowed);}
 $('gamepadTab').addEventListener('click',()=>selectControlTab('gamepad'));
 $('keyboardTab').addEventListener('click',()=>selectControlTab('keyboard'));
+$('hideKeyboardTab').addEventListener('click',()=>{ $('keyboardTab').classList.add('hidden');$('showKeyboardTab').classList.remove('hidden');selectControlTab('gamepad'); });
+$('showKeyboardTab').addEventListener('click',()=>{ $('keyboardTab').classList.remove('hidden');$('showKeyboardTab').classList.add('hidden');selectControlTab('keyboard'); });
 $('overlayToggle').addEventListener('click',()=>{const collapsed=$('controlOverlay').classList.toggle('collapsed');$('overlayToggle').textContent=collapsed?'Show controls':'Hide controls';});
 $('screenFullscreen').addEventListener('click',async()=>{const stage=$('videoStage');try{if(!document.fullscreenElement){await (stage.requestFullscreen?stage.requestFullscreen():$('screen').requestFullscreen());$('screenFullscreen').textContent='⤢ Exit fullscreen';}else{await document.exitFullscreen();$('screenFullscreen').textContent='⛶ Fullscreen';}}catch{$('playStatus').textContent='Fullscreen is not available in this browser.';}});
 document.addEventListener('fullscreenchange',()=>{$('screenFullscreen').textContent=document.fullscreenElement?'⤢ Exit fullscreen':'⛶ Fullscreen';});
