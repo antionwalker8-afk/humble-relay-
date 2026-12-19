@@ -110,10 +110,11 @@ def expire_rooms() -> None:
 async def mobile_client():
     """Serve the phone browser client from the same HTTPS/WSS relay origin."""
     page = __import__("pathlib").Path(__file__).with_name("HumbleRelayMobile.html")
+    headers = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache", "X-Humble-Relay-Mobile": "refresh-v2"}
     try:
-        return HTMLResponse(page.read_text(encoding="utf-8"))
+        return HTMLResponse(page.read_text(encoding="utf-8"), headers=headers)
     except OSError:
-        return HTMLResponse("Mobile client file is missing.", status_code=503)
+        return HTMLResponse("Mobile client file is missing.", status_code=503, headers=headers)
 
 
 @app.get("/ice")
