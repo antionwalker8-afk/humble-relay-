@@ -266,6 +266,43 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4) button{pointer-events:auto;f
 .custom-key-stick .custom-stick-nub{position:absolute;width:38%;height:38%;left:31%;top:31%;border-radius:50%;background:linear-gradient(145deg,#e2c4ff,#8749bd);border:2px solid #f0dcff;box-shadow:0 3px 12px #0009;pointer-events:none}
 .custom-key-stick.active{border-color:#d9b6ff;box-shadow:0 0 0 3px #9a60d533,inset 0 0 18px #0008}
 @media(max-width:420px){.key-stick-fields{gap:4px}.key-stick-fields label{font-size:8px}.key-stick-fields input{font-size:11px;padding:6px 2px}}
+ 
+/* Keyboard finder and optional stick drawer */
+#keyboardWrap .key-finder{margin:10px 0 7px}
+#keyboardWrap .key-finder>label{margin:0 0 5px;font-size:10px;color:#d8c5ef}
+#keyboardWrap #keySearch{min-height:36px;padding:8px 10px;font-size:12px;border-radius:10px;background:#100a19;border-color:#765694}
+#keyboardWrap .key-search-results{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;max-height:108px;overflow:auto}
+#keyboardWrap .key-pick{min-width:42px;min-height:30px;padding:5px 8px;font-size:10px;border-radius:8px;background:#352347;border:1px solid #9b77bb}
+#keyboardWrap .key-stick-toggle{width:100%;margin:7px 0 0;padding:8px 10px;font-size:11px}
+#keyboardWrap #keyStickBuilder{margin-top:8px;max-height:45vh;overflow:auto}
+#keyboardWrap #keyStickBuilder.hidden{display:none!important}
+#keyboardWrap #customKeyStickHost{padding:5px 0 2px}
+#keyboardWrap .custom-key-stick{width:clamp(90px,25vw,116px);height:clamp(90px,25vw,116px)}
+/* Mobile gamepad: balanced thumb zones and distinct shoulder/menu rows */
+body.playing #controlsWrap>.controls{bottom:calc(env(safe-area-inset-bottom) + 68px)!important;left:clamp(10px,4vw,34px)!important;right:clamp(10px,4vw,34px)!important;align-items:end!important}
+body.playing #controlsWrap .stick{width:clamp(108px,30vw,158px)!important;height:clamp(108px,30vw,158px)!important}
+body.playing #controlsWrap>.controls>.cluster:nth-child(2){grid-template-columns:repeat(2,clamp(46px,13vw,66px))!important;grid-template-rows:repeat(2,clamp(46px,13vw,66px))!important;gap:clamp(7px,2vw,12px)!important}
+body.playing #controlsWrap .btn{width:clamp(46px,13vw,66px)!important;height:clamp(46px,13vw,66px)!important;font-size:clamp(14px,3.5vw,18px)!important}
+body.playing #controlsWrap>.gamepad-shoulder-row{top:calc(env(safe-area-inset-top) + 48px)!important;left:clamp(9px,3vw,24px)!important;right:clamp(9px,3vw,24px)!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,1.5vw,10px)!important}
+body.playing #controlsWrap>.gamepad-shoulder-row button{min-height:clamp(36px,6vh,46px)!important;font-size:clamp(10px,2.7vw,13px)!important}
+body.playing #controlsWrap>.gamepad-menu-row{top:calc(env(safe-area-inset-top) + 98px)!important;left:50%!important;transform:translateX(-50%)!important;gap:10px!important}
+body.playing #controlsWrap>.gamepad-menu-row button{min-width:clamp(66px,19vw,92px)!important;min-height:36px!important}
+body.playing #controlsWrap>.smallrow:nth-of-type(3),body.playing #controlsWrap>.smallrow:nth-of-type(4){display:none!important}
+@media(max-width:600px){
+ body.playing #controlsWrap>.controls{bottom:calc(env(safe-area-inset-bottom) + 62px)!important;left:7px!important;right:7px!important}
+ body.playing #controlsWrap .stick{width:clamp(96px,28vw,132px)!important;height:clamp(96px,28vw,132px)!important}
+ body.playing #controlsWrap>.controls>.cluster:nth-child(2){grid-template-columns:repeat(2,clamp(42px,12vw,54px))!important;grid-template-rows:repeat(2,clamp(42px,12vw,54px))!important;gap:6px!important}
+ body.playing #controlsWrap .btn{width:clamp(42px,12vw,54px)!important;height:clamp(42px,12vw,54px)!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row{top:calc(env(safe-area-inset-top) + 45px)!important}
+ body.playing #controlsWrap>.gamepad-menu-row{top:calc(env(safe-area-inset-top) + 88px)!important}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.playing #controlsWrap>.controls{bottom:calc(env(safe-area-inset-bottom) + 8px)!important}
+ body.playing #controlsWrap .stick{width:clamp(76px,17vh,104px)!important;height:clamp(76px,17vh,104px)!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row{top:calc(env(safe-area-inset-top) + 34px)!important;max-width:56%}
+ body.playing #controlsWrap>.gamepad-menu-row{top:calc(env(safe-area-inset-top) + 75px)!important}
+ body.playing #controlsWrap>.gamepad-shoulder-row button{min-height:30px!important}
+}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><div class="logo">H</div><div><h1>Humble Relay</h1><p>Play together, wherever you are.</p></div></div><span class="pill" id="connectionPill">NOT CONNECTED</span></header>
@@ -304,8 +341,14 @@ body.playing #controlsWrap>.smallrow:nth-of-type(4) button{pointer-events:auto;f
 <div class="panel-head"><div><h2>Keyboard controls</h2><p class="eyebrow">Tap keys or use a connected keyboard</p></div><span class="pill">ACTIVE</span></div>
 <p class="hintline">No full keyboard is shown. Add only the buttons you want below.</p>
 <div class="keypad custom-keypad" id="keypad"></div>
-<section class="key-stick-builder" aria-label="Custom directional key stick">
- <div class="key-stick-title"><strong>Build your own key stick</strong><span>Assign a keyboard key to each direction</span></div>
+<div class="key-finder">
+ <label for="keySearch">Find a key</label>
+ <input id="keySearch" type="search" autocomplete="off" placeholder="Search: space, enter, arrows, F1…">
+ <div id="keySearchResults" class="key-search-results" aria-live="polite"></div>
+</div>
+<button type="button" class="secondary key-stick-toggle" id="toggleKeyStick" aria-expanded="false">＋ Open custom key stick</button>
+<section class="key-stick-builder hidden" id="keyStickBuilder" aria-label="Custom directional key stick">
+ <div class="key-stick-title"><strong>Custom key stick</strong><span>Set the four keys, then save your directional pad.</span></div>
  <div class="key-stick-fields">
   <label>↑ Up<input id="stickKeyUp" maxlength="12" value="W" placeholder="W"></label>
   <label>← Left<input id="stickKeyLeft" maxlength="12" value="A" placeholder="A"></label>
@@ -419,6 +462,34 @@ function createCustomKeyStick(){
  $('controlHint').textContent='Custom stick ready. Hold a direction or move diagonally to press two mapped keys.';
 }
 $('createKeyStick').addEventListener('click',createCustomKeyStick);
+$('toggleKeyStick').addEventListener('click',()=>{
+ const panel=$('keyStickBuilder'),opening=panel.classList.contains('hidden');
+ panel.classList.toggle('hidden',!opening);
+ $('toggleKeyStick').setAttribute('aria-expanded',String(opening));
+ $('toggleKeyStick').textContent=opening?'− Close custom key stick':'＋ Open custom key stick';
+});
+const keyCatalog=[
+ ['Letters','A B C D E F G H I J K L M N O P Q R S T U V W X Y Z'.split(' ')],
+ ['Numbers','0 1 2 3 4 5 6 7 8 9'.split(' ')],
+ ['Function keys',Array.from({length:12},(_,i)=>'F'+(i+1))],
+ ['Movement','UP DOWN LEFT RIGHT'.split(' ')],
+ ['Common keys',['SPACE','ENTER','ESC','TAB','BACKSPACE','DELETE']],
+ ['Modifiers',['SHIFT','CTRL','ALT','WIN']],
+ ['Punctuation',['-','=','[',']','\\\\',';',"'",',','.','/','`']]
+];
+function renderKeySearch(){
+ const q=$('keySearch').value.trim().toLowerCase(),host=$('keySearchResults');host.innerHTML='';
+ let matches=keyCatalog.flatMap(([group,keys])=>keys.filter(k=>!q||k.toLowerCase().includes(q)||group.toLowerCase().includes(q)).map(k=>({group,key:k})));
+ matches=matches.slice(0,28);
+ if(!matches.length){host.textContent='No matching keys. Try a letter, SPACE, arrow, or F1–F12.';return;}
+ matches.forEach(({group,key})=>{
+  const b=document.createElement('button');b.type='button';b.className='key-pick';b.textContent=key;b.title='Add '+key;
+  b.addEventListener('click',()=>{addCustom(key);$('keySearch').value='';renderKeySearch();});
+  host.appendChild(b);
+ });
+}
+$('keySearch').addEventListener('input',renderKeySearch);
+renderKeySearch();
 try{
  const savedStick=JSON.parse(localStorage.getItem('humbleRelayCustomStick')||'null');
  if(savedStick&&keyStickDirections.every(d=>typeof savedStick[d]==='string')){
